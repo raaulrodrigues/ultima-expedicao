@@ -43,7 +43,7 @@ local function reset()
 	send()
 end
 
-local function rock(parent: Instance, landing: Vector3, delay: number)
+local function rock(parent: Instance, landing: Vector3, delay: number, alreadyHit: { [Player]: boolean })
 	local size = Random.new():NextNumber(2.5, 4.5)
 	local part = Instance.new("Part")
 	part.Name = "FallingRock"
@@ -72,7 +72,9 @@ local function rock(parent: Instance, landing: Vector3, delay: number)
 				connection:Disconnect()
 				part.CanCollide = true
 				for _, info in Common.AlivePlayersInAbyss() do
-					if Common.FlatDistance(info.root.Position, landing) <= ROCK_HIT_RADIUS then
+					-- Um desabamento fere cada jogador no máximo uma vez, mesmo com várias pedras perto.
+					if not alreadyHit[info.player] and Common.FlatDistance(info.root.Position, landing) <= ROCK_HIT_RADIUS then
+						alreadyHit[info.player] = true
 						info.humanoid:TakeDamage(CFG.collapseDamage)
 					end
 				end
@@ -102,11 +104,12 @@ local function collapse(source: Vector3)
 			return
 		end
 		local rng = Random.new()
-		rock(expedition.model, center, 0) -- uma pedra sempre cai bem na fonte
+		local alreadyHit: { [Player]: boolean } = {}
+		rock(expedition.model, center, 0, alreadyHit) -- uma pedra sempre cai bem na fonte
 		for i = 2, ROCKS do
 			local angle = rng:NextNumber(0, math.pi * 2)
 			local radius = rng:NextNumber(3, ROCK_SPREAD)
-			rock(expedition.model, center + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius), (i - 1) * 0.12)
+			rock(expedition.model, center + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius), (i - 1) * 0.12, alreadyHit)
 		end
 		NoiseService.Level = AFTER_COLLAPSE_LEVEL
 		collapsing = false
