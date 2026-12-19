@@ -32,6 +32,15 @@ local Definitions: { [string]: Definition } = {
 	ExpeditionState = { kind = "Event", direction = "ToClient" },
 	RequestExpeditionState = { kind = "Function", direction = "ToServer", rate = 1, burst = 3, args = {} },
 
+	-- Mineração e mochila ---------------------------------------------------
+	MineCrystal = { kind = "Event", direction = "ToServer", rate = 4, burst = 6, args = { Guard.InstanceIn(workspace, "Model") } },
+	CrystalFx = { kind = "Event", direction = "ToClient" },
+	InventorySnapshot = { kind = "Event", direction = "ToClient" },
+	RequestInventory = { kind = "Function", direction = "ToServer", rate = 1, burst = 3, args = {} },
+
+	-- Avisos na tela ---------------------------------------------------------
+	Notify = { kind = "Event", direction = "ToClient" },
+
 	-- Depuração (só no Studio) ----------------------------------------------
 	DebugAddCrystals = {
 		kind = "Event",

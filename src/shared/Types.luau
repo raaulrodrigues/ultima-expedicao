@@ -34,6 +34,13 @@ export type ProfileSnapshot = {
 	stats: Stats,
 }
 
+-- Carga que o jogador leva durante a expedição (não é salva até a extração).
+export type Inventory = {
+	common: number,
+	rare: number,
+	capacity: number,
+}
+
 export type Service = {
 	Name: string,
 	Init: ((self: any) -> ())?,
