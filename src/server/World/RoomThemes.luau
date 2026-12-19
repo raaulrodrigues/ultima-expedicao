@@ -137,7 +137,7 @@ local function supportFrame(ctx: Context, base: CFrame, height: number)
 	PartKit.Part({ Name = "Beam", Size = Vector3.new(10, 1.2, 1.4), CFrame = base * CFrame.new(0, height + 0.6, 0), Color = WOOD, Material = Enum.Material.WoodPlanks, Parent = ctx.props })
 	local lantern = PartKit.Part({ Name = "Lantern", Size = Vector3.new(0.8, 1.1, 0.8), CFrame = base * CFrame.new(0, height - 0.8, -0.9), Color = P.Foundation, Material = Enum.Material.Neon, CastShadow = false, Parent = ctx.props })
 	noQuery(lantern)
-	PartKit.Light(lantern, Color3.fromRGB(255, 170, 90), 18, 1)
+	PartKit.Light(lantern, Color3.fromRGB(255, 170, 90), 28, 1.7)
 end
 
 local function minecart(ctx: Context, base: CFrame)
@@ -169,6 +169,16 @@ local function abandonedMine(ctx: Context)
 		z += 3
 	end
 	minecart(ctx, track * CFrame.new(0, 0, rng.range(-length / 4, length / 4)))
+	-- Fileira de lâmpadas penduradas sobre o trilho (a sala não fica no breu).
+	local lampY = math.min(dims.height - 4, 18) - FLOOR_TOP
+	for _, along in { -0.3, 0.05, 0.4 } do
+		local hang = track * CFrame.new(0, lampY, along * length)
+		local wire = PartKit.Part({ Name = "LampWire", Size = Vector3.new(0.15, dims.height - lampY, 0.15), CFrame = hang * CFrame.new(0, (dims.height - lampY - FLOOR_TOP) / 2, 0), Color = Color3.fromRGB(30, 30, 30), CanCollide = false, CastShadow = false, Parent = ctx.props })
+		noQuery(wire)
+		local bulb = PartKit.Part({ Name = "HangingLamp", Size = Vector3.new(1, 1.2, 1), CFrame = hang, Color = Color3.fromRGB(255, 190, 110), Material = Enum.Material.Neon, CanCollide = false, CastShadow = false, Parent = ctx.props })
+		noQuery(bulb)
+		PartKit.Light(bulb, Color3.fromRGB(255, 176, 96), 30, 1.5)
+	end
 	-- Escoras encostadas nas paredes sem porta do outro eixo.
 	local h = math.min(dims.height - 6, 16)
 	local across = (if alongZ then dims.hx else dims.hz) - 3
