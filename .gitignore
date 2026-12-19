@@ -6,3 +6,7 @@
 sourcemap.json
 .DS_Store
 Thumbs.db
+
+# Backups do Blender
+*.blend1
+__pycache__/
