@@ -3,22 +3,37 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Shared": { "$path": "src/shared" },
+      "Shared": {
+        "$path": "src/shared"
+      },
       "Client": {
         "$className": "Folder",
-        "Controllers": { "$path": "src/client/Controllers" }
+        "Controllers": {
+          "$path": "src/client/Controllers"
+        }
       }
     },
     "ServerScriptService": {
-      "ServerMain": { "$path": "src/server/ServerMain.server.luau" }
+      "ServerMain": {
+        "$path": "src/server/ServerMain.server.luau"
+      }
     },
     "ServerStorage": {
-      "Services": { "$path": "src/server/Services" },
-      "Packages": { "$path": "src/server/Packages" }
+      "Services": {
+        "$path": "src/server/Services"
+      },
+      "Packages": {
+        "$path": "src/server/Packages"
+      },
+      "World": {
+        "$path": "src/server/World"
+      }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "ClientMain": { "$path": "src/client/ClientMain.client.luau" }
+        "ClientMain": {
+          "$path": "src/client/ClientMain.client.luau"
+        }
       }
     }
   }

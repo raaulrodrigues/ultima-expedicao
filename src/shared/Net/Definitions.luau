@@ -25,6 +25,13 @@ local Definitions: { [string]: Definition } = {
 	ProfileSnapshot = { kind = "Event", direction = "ToClient" },
 	RequestProfile = { kind = "Function", direction = "ToServer", rate = 1, burst = 3, args = {} },
 
+	-- Movimentação e lanterna ----------------------------------------------
+	ToggleFlashlight = { kind = "Event", direction = "ToServer", rate = 4, burst = 6, args = { Guard.Boolean() } },
+
+	-- Expedição --------------------------------------------------------------
+	ExpeditionState = { kind = "Event", direction = "ToClient" },
+	RequestExpeditionState = { kind = "Function", direction = "ToServer", rate = 1, burst = 3, args = {} },
+
 	-- Depuração (só no Studio) ----------------------------------------------
 	DebugAddCrystals = {
 		kind = "Event",
