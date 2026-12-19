@@ -16,3 +16,8 @@
 - Blender MCP (pacote mcp-for-blender, PyPI) instalado no PC do Raul: uv 0.14 via winget, addon no Blender 5.3 da Steam, `claude mcp add --scope user blender -- uvx mcp-for-blender`. O addon precisa estar ativo e "Start MCP Server" (localhost:9876); só sessões novas do Claude Code enxergam o MCP.
 - Terrain.Decoration só pode ser alterado pelo Studio/plugin (capability PluginOrOpenCloud); em script derruba o Init. Fica ligado no place.
 - Remote Control: aprovação para instalar programas precisa ser mensagem escrita do Raul na conversa (clique em cartão não chega como autorização para a sessão do PC).
+- Import 3D do Studio usa os valores crus do FBX como studs. O exportador FBX do Blender grava em cm (x100), então o primeiro import veio 100x maior. assets/blender/scripts/common.py exporta com global_scale=0.01 (valores crus = studs).
+- MeshParts importadas trazem PivotOffset girado (Z-up -> Y-up): zerar o PivotOffset nos modelos de ServerStorage.Assets, senão GetPivot/GetBoundingBox do Model ficam deitados quando a MeshPart vira PrimaryPart.
+- Terreno recém-escrito (FillBlock/FillBall) não aparece em workspace:Raycast até o próximo passo da física. Por isso o RoomBuilder assenta os cristais de arte com task.delay(0.1) depois do CaveSkin (o piso de terreno fica ~2 studs acima do chão da sala).
+- Cristais de arte: Glass (Transparency 0.15, Reflectance 0.1) mostra as facetas; Neon estoura no Bloom e vira uma mancha. Usar Glass + a PointLight que o RoomBuilder já cria.
+- Rojo: se o plugin estiver desconectado, o Studio roda código velho sem aviso. Conferir com `ServerStorage.__Rojo_SessionLock.Value` (nil = desconectado) antes de testar.

@@ -6,5 +6,7 @@
 - [ ] ReportLook é só dica do cliente; um exploit pode congelar o Observador de costas. Aceito no MVP.
 - [ ] Teste real com 2+ jogadores (Studio: Test > Clients and Servers) — o MCP só roda Play solo.
 - [ ] Sons (passos, mineração, criaturas, desabamento): não adicionados por falta de assets verificados.
-- [ ] Pós-MVP: Blender/arte final, novos biomas, classes.
-- Blender: não instalado; adiado para depois do MVP.
+- [ ] Pós-MVP: novos biomas, classes.
+- [ ] Arte: Observador no Blender; importar Rastejante (assets/fbx/Rastejante.fbx) e publicar as animações para ServerStorage.Assets.Creatures.
+- [ ] luau-lsp não está instalado no PC do Raul (não deu para rodar `luau-lsp analyze` no commit dos cristais; código testado em Play).
+- Blender 5.3 + MCP funcionando (2026-12-19). Modelos gerados por script em assets/blender/scripts.

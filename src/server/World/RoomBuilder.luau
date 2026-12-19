@@ -396,6 +396,31 @@ local function dress(model: Model, center: CFrame, room: Layout.Room, dims: Dims
 	props.Parent = model
 end
 
+-- O terreno do piso fica ~2 studs acima do chão da sala (grade de voxels de 4 studs).
+-- Depois do CaveSkin, assenta os cristais de arte na superfície real do terreno.
+local SETTLE_MAX_LIFT = 5
+local function settleArtCrystals(model: Model)
+	if not model.Parent then
+		return -- expedição já foi limpa
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Terrain }
+	for _, child in model:GetChildren() do
+		if child:IsA("Model") and child:HasTag("Crystal") and child:FindFirstChild("Crystal") then
+			local cf, size = child:GetBoundingBox()
+			local bottom = cf.Position.Y - size.Y / 2
+			local hit = workspace:Raycast(Vector3.new(cf.Position.X, bottom + SETTLE_MAX_LIFT + 1, cf.Position.Z), Vector3.new(0, -(SETTLE_MAX_LIFT + 2), 0), params)
+			if hit then
+				local lift = hit.Position.Y - bottom - 0.3 -- base levemente enterrada
+				if lift > 0 and lift <= SETTLE_MAX_LIFT then
+					child:PivotTo(child:GetPivot() + Vector3.new(0, lift, 0))
+				end
+			end
+		end
+	end
+end
+
 function RoomBuilder.Build(parent: Instance, room: Layout.Room, origin: Vector3): Model
 	local rng = roomRng(room)
 	local dims = dimensionsFor(room, rng)
@@ -412,6 +437,8 @@ function RoomBuilder.Build(parent: Instance, room: Layout.Room, origin: Vector3)
 	decorate(model, center, room, dims, rng)
 	ambientDust(model, center, room, dims)
 	CaveSkin.Room(model, center, room.kind, room.doors, dims, rng)
+	-- Raycast só enxerga o terreno recém-escrito depois do próximo passo da física.
+	task.delay(0.1, settleArtCrystals, model)
 	dress(model, center, room, dims, rng)
 	model.PrimaryPart = model:FindFirstChild("Floor") :: BasePart
 	model.Parent = parent
