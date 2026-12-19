@@ -1,0 +1,8 @@
+# Arquivos de place locais (o mundo vive no place salvo na nuvem)
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+sourcemap.json
+.DS_Store
+Thumbs.db
