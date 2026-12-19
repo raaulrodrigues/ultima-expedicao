@@ -8,7 +8,7 @@
 - Rojo no PC do Raul: C:\Users\raaul\OneDrive\Desktop\rojo-7.8.1-windows-x86_64\rojo.exe (baixado à mão porque o Rokit bateu no limite de 60 consultas/h da API do GitHub). Plugin instalado. Rodar `rojo.exe serve` na pasta do repositório e clicar Connect + Accept no plugin.
 - Testes de aceite podem ser feitos pelo MCP: start_stop_play, user_keyboard_input, get_console_output, screen_capture.
 - workspace.FallenPartsDestroyHeight padrão é -500: no Abismo (Y -2000) os personagens morriam ao chegar. Usar -5000 (definido no default.project.json).
-- Lighting.Technology não pode ser lida/escrita por execute_luau (falta capability RobloxScript). Definir pelo Rojo ($properties) ou à mão.
+- Lighting.Technology foi substituída no Studio atual por LightingStyle (Realistic/Soft) + PrioritizeLightingQuality; Technology nem aparece mais em Properties e não é legível por execute_luau. O projeto usa Realistic + PrioritizeLightingQuality=true.
 - Mudanças de mapeamento/propriedades no default.project.json exigem Disconnect/Connect no plugin do Rojo (não dá para clicar pelo MCP). Subpastas de pastas já mapeadas sincronizam sozinhas.
 - O MCP não tem comando de salvar o place: o Raul precisa apertar Ctrl+S fora do Play.
 - O Studio do Raul roda pelo Bloxstrap; o controle de tela (computer use) não alcança essa janela.

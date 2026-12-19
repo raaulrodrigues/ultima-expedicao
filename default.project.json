@@ -9,7 +9,8 @@
     },
     "Lighting": {
       "$properties": {
-        "Technology": "Future"
+        "LightingStyle": "Realistic",
+        "PrioritizeLightingQuality": true
       }
     },
     "ReplicatedStorage": {
