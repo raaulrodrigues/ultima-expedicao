@@ -46,16 +46,17 @@ local function terrainRelief(o: Vector3)
 	local terrain = workspace.Terrain
 	-- Chão do planalto
 	terrain:FillBlock(CFrame.new(o + Vector3.new(0, -8, 0)), Vector3.new(EXTENT * 2, 16, EXTENT * 2), M.Ground)
-	-- Manchas de grama seca e areia no vale
-	for gx = -EXTENT, EXTENT - 1, 48 do
-		for gz = -EXTENT, EXTENT - 1, 48 do
-			local n = math.noise(gx / 120, gz / 120, SEED + 11)
-			if math.abs(gx) > 100 or math.abs(gz) > 100 then
-				local material = if n > 0.18 then M.Grass elseif n < -0.25 then M.Sand else nil
-				if material then
-					terrain:FillBlock(CFrame.new(o + Vector3.new(gx + 24, -2, gz + 24)), Vector3.new(48, 4, 48), material)
-				end
-			end
+	-- Manchas de grama seca e areia no vale: discos achatados sobrepostos (bordas
+	-- orgânicas em vez de quadrados).
+	local rng = Random.new(77)
+	for _ = 1, 90 do
+		local angle = rng:NextNumber(0, math.pi * 2)
+		local distance = rng:NextNumber(105, VALLEY + 60)
+		local center = o + Vector3.new(math.cos(angle) * distance, -2, math.sin(angle) * distance)
+		local material = if rng:NextNumber() < 0.65 then M.Grass else M.Sand
+		for _ = 1, rng:NextInteger(2, 4) do
+			local offset = Vector3.new(rng:NextNumber(-14, 14), 0, rng:NextNumber(-14, 14))
+			terrain:FillCylinder(CFrame.new(center + offset), 4, rng:NextNumber(7, 16), material)
 		end
 	end
 	-- Paredões
