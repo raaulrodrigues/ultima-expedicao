@@ -27,10 +27,10 @@ local Creatures = {
 	}),
 
 	-- Quantidades por expedição
-	RASTEJANTES_BASE = 2,
+	RASTEJANTES_BASE = 4, -- mapa maior (Etapa de conteúdo): mais criaturas
 	RASTEJANTES_PER_PLAYER = 1,
-	OBSERVADORES = 1,
-	MAX_ALIVE = 8,
+	OBSERVADORES = 2,
+	MAX_ALIVE = 12,
 
 	Noise = table.freeze({
 		mineHit = 4,

@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
+local Lore = require(ReplicatedStorage.Shared.Config.Lore)
 local Resources = require(ReplicatedStorage.Shared.Config.Resources)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local World = require(ReplicatedStorage.Shared.Config.World)
@@ -112,6 +113,22 @@ local function renderStorage(snapshot: any)
 		l.Position = UDim2.fromOffset(0, 6 + i * 20)
 		l.Size = UDim2.new(1, 0, 0, 18)
 	end
+
+	local lore = snapshot.loreFound or {}
+	local loreCount = 0
+	for _ in lore do
+		loreCount += 1
+	end
+	local loreFrame = card(3, 40 + math.ceil(#Lore.List / 2) * 20)
+	Ui.Label(loreFrame, `Diários da Expedição Aurora  {loreCount}/{#Lore.List}`, 15, P.Foundation, Enum.Font.GothamBold)
+	for i, entry in Lore.List do
+		local known = lore[entry.id] == true
+		local l = Ui.Label(loreFrame, if known then `• {entry.title}` else "• ???", 12, if known then Ui.TEXT else Ui.QUIET)
+		local col = (i - 1) % 2
+		local row = math.floor((i - 1) / 2)
+		l.Position = UDim2.new(col * 0.5, 0, 0, 26 + row * 20)
+		l.Size = UDim2.new(0.5, -6, 0, 18)
+	end
 end
 
 local function render()
@@ -156,7 +173,7 @@ function StationController:Init(allControllers: any)
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
 
-	panel = Ui.Panel(gui, "StationPanel", UDim2.fromOffset(520, 420))
+	panel = Ui.Panel(gui, "StationPanel", UDim2.fromOffset(540, 560))
 	panel.Visible = false
 	Ui.Padding(panel, 18)
 	title = Ui.Label(panel, "MELHORIAS", 22, P.Foundation, Enum.Font.GothamBlack)

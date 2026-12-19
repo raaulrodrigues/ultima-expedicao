@@ -14,3 +14,7 @@
 - 2026-12-19: balanceamento (tests/balance.spec.luau): ruído tiro 4, mineração 4, decaimento 4/s, audição 12×; 1ª melhoria em ~1,2 extração, todas em ~25; grupo amortece ruído 25% por jogador extra.
 - 2026-12-19: passe de arte fase A aprovado pelo Raul ("Já adiciona agora"): cavernas com Terrain por cima da casca de peças (que fica invisível como colisão), detalhes por código (CaveProps), cristais facetados, pós-processamento por zona, paisagem de terreno na base. Plano completo: https://claude.ai/artifact/CCBP9oPnZYGPVHoxYz3oKP
 - 2026-12-19: expedição solo levava ~1–1,5 min; cristal comum passou de 3 para 5 golpes e raro de 5 para 8.
+- 2026-12-19: recursos genéricos em Config/Resources (common, rare, iron, amber); perfil schema 3 (v2 ferro/âmbar, v3 loreFound). Ferro e âmbar usam a mesma tag "Crystal" + CrystalKind, então mineração/ruído/FX não mudaram.
+- 2026-12-19: temas de sala (World/RoomThemes): Plain, FungalGrove, AbandonedMine, Flooded, Geode (prof. >= 3; DeepVein 50%). Atributo Theme na sala. Poças são peças (não terreno de água) para não virar natação.
+- 2026-12-19: LootService usa ProximityPrompt do servidor (sem remote novo de entrada); baú = quem abre primeiro leva; cofre da Fundação só em DeepVein prof. >= 3, segura 3,5 s e faz barulho 30; diário revela o próximo trecho não lido (Config/Lore, 8 entradas da Expedição Aurora).
+- 2026-12-19: criaturas escaladas para o mapa maior: Rastejantes 4 + 1/jogador, Observadores 2, máx. 12.

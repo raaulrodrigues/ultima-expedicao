@@ -10,3 +10,4 @@
 - Etapa 5 (criaturas + ruído) CONCLUÍDA e testada: Rastejante persegue e foge da lanterna, Observador congela/invulnerável e recua, ruído 60 = extra, 100 = desabamento (bug de dano múltiplo corrigido em 7392848).
 - Etapas 6, 7 e 8 CONCLUÍDAS e testadas solo em 2026-12-19 (loja, extração, relíquias, armazém, relíquia some ao morrer). Teste com 2 jogadores pendente (só manual: Test > Clients and Servers).
 - Arte fase A aplicada e com prints em docs/screenshots/arte-a; refinando base (relevo por mapa de altura, acampamento) e cristais.
+- Conteúdo da mina (pedido do Raul, 2026-12-19): elevador com viagem animada (67bdffe); mapa maior 24–34 salas (dc956b7); recursos v2 Ferro Abissal/Âmbar (dc956b7); temas de sala, veios, baús/cofres/kits/diários e mais criaturas (commit seguinte). Criaturas texturizadas trocadas no place (cdc74ba). Falta teste no Studio desse pacote.

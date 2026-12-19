@@ -167,7 +167,10 @@ function HudController:Init(controllers: any)
 	list.Parent = toastHolder
 	toastHolder.Parent = gui
 
-	local TOAST_COLORS = { common = P.CrystalCommon, rare = P.CrystalRare, warning = P.Danger, info = QUIET }
+	local TOAST_COLORS: { [string]: Color3 } = { warning = P.Danger, info = QUIET }
+	for _, resource in Resources.List do
+		TOAST_COLORS[resource.id] = resource.color
+	end
 	Net.Client.On("Notify", function(payload: any)
 		if type(payload) ~= "table" or type(payload.text) ~= "string" then
 			return

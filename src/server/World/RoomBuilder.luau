@@ -12,6 +12,10 @@ local PartKit = require(script.Parent.PartKit)
 local CaveSkin = require(script.Parent.CaveSkin)
 local CaveProps = require(script.Parent.CaveProps)
 local Assets = require(script.Parent.Assets)
+local OreNodes = require(script.Parent.OreNodes)
+local LootProps = require(script.Parent.LootProps)
+local RoomThemes = require(script.Parent.RoomThemes)
+local Loot = require(ReplicatedStorage.Shared.Config.Loot)
 
 local P = World.Palette
 local CELL = GenerationConfig.CELL_SIZE
@@ -176,8 +180,15 @@ local function artCrystal(model: Model, base: CFrame, rng: any, kind: "common" |
 	return true
 end
 
-local function crystalCluster(model: Model, base: CFrame, rng: any, kind: "common" | "rare")
-	if artCrystal(model, base, rng, kind) then
+local function crystalCluster(model: Model, base: CFrame, rng: any, kind: string)
+	if kind == "iron" then
+		OreNodes.Iron(model, base, rng)
+		return
+	elseif kind == "amber" then
+		OreNodes.Amber(model, base, rng)
+		return
+	end
+	if artCrystal(model, base, rng, kind :: any) then
 		return
 	end
 	local cluster = Instance.new("Model")
@@ -338,6 +349,19 @@ local function decorate(model: Model, center: CFrame, room: Layout.Room, dims: D
 			local pos = if alongZ then Vector3.new(across, 0, along) else Vector3.new(along, 0, (if rng.float() < 0.5 then -1 else 1) * (dims.hz - 2))
 			crystalCluster(model, center * CFrame.new(pos), rng, "common")
 		end
+		local alongZ = room.doors.N
+		local function corridorSpot(): CFrame
+			local along = rng.range(-CELL / 2 + 14, CELL / 2 - 14)
+			local side = (if rng.float() < 0.5 then -1 else 1)
+			local pos = if alongZ then Vector3.new(side * (dims.hx - 3), 0, along) else Vector3.new(along, 0, side * (dims.hz - 3))
+			return center * CFrame.new(pos) * CFrame.Angles(0, if alongZ then side * math.pi / 2 else (if side > 0 then 0 else math.pi), 0)
+		end
+		if rng.float() < Loot.CHEST_CHANCE_CORRIDOR then
+			LootProps.SupplyChest(model, corridorSpot())
+		end
+		if rng.float() < Loot.MEDKIT_CHANCE_CORRIDOR then
+			LootProps.Medkit(model, corridorSpot())
+		end
 		return
 	end
 
@@ -362,6 +386,54 @@ local function decorate(model: Model, center: CFrame, room: Layout.Room, dims: D
 	for _ = 1, rng.int(0, 2) do
 		fungus(model, center * CFrame.new(wallSpot(rng, dims, 6)), rng)
 	end
+	-- Tema da sala, minérios extras e coisas para achar.
+	local theme = RoomThemes.Pick(kind, room.depth, rng)
+	model:SetAttribute("Theme", theme)
+	local themeProps = Instance.new("Folder")
+	themeProps.Name = "ThemeProps"
+	themeProps.Parent = model
+	local function facingIn(pos: Vector3): CFrame
+		return CFrame.lookAt(center.Position + pos, center.Position + Vector3.new(0, pos.Y, 0))
+	end
+	RoomThemes.Apply(theme, {
+		model = model,
+		props = themeProps,
+		center = center,
+		dims = dims,
+		rng = rng,
+		doors = room.doors :: any,
+		wallSpot = function(inset: number): Vector3
+			return wallSpot(rng, dims, inset)
+		end,
+		floorSpot = function(margin: number): Vector3
+			return Vector3.new(rng.range(-dims.hx + margin, dims.hx - margin), 0, rng.range(-dims.hz + margin, dims.hz - margin))
+		end,
+		ore = function(cf: CFrame, oreKind: string)
+			crystalCluster(model, cf, rng, oreKind)
+		end,
+		crystal = function(cf: CFrame, crystalKind: string)
+			crystalCluster(model, cf, rng, crystalKind)
+		end,
+	})
+	if theme == "Plain" and not isDeep and rng.float() < 0.4 then
+		crystalCluster(model, center * CFrame.new(wallSpot(rng, dims, 5)), rng, "iron")
+	end
+	if isDeep and rng.float() < 0.35 then
+		crystalCluster(model, center * CFrame.new(wallSpot(rng, dims, 5)), rng, "amber")
+	end
+	if isDeep and room.depth >= Loot.VAULT_MIN_DEPTH and rng.float() < Loot.VAULT_CHANCE_DEEP then
+		LootProps.Vault(model, facingIn(wallSpot(rng, dims, 5)))
+	elseif theme == "AbandonedMine" or rng.float() < Loot.CHEST_CHANCE_CHAMBER then
+		LootProps.SupplyChest(model, facingIn(wallSpot(rng, dims, 4)))
+	end
+	if not isDeep and rng.float() < Loot.MEDKIT_CHANCE_CHAMBER then
+		LootProps.Medkit(model, facingIn(wallSpot(rng, dims, 4)))
+	end
+	local loreChance = if theme == "AbandonedMine" then Loot.LORE_CHANCE_MINE else Loot.LORE_CHANCE_CHAMBER
+	if rng.float() < loreChance then
+		LootProps.LoreNote(model, center * CFrame.new(wallSpot(rng, dims, 8)), rng)
+	end
+
 	for i = 1, rng.int(1, 2) do
 		local sx: number = rng.range(-dims.hx + 8, dims.hx - 8)
 		local sz: number = rng.range(-dims.hz + 8, dims.hz - 8)
@@ -385,7 +457,11 @@ local function dress(model: Model, center: CFrame, room: Layout.Room, dims: Dims
 			CaveProps.Stalagmite(props, center * CFrame.new(wallSpot(rng, dims, 7)), rng)
 		end
 		if kind == "Chamber" and rng.float() < 0.25 then
-			CaveProps.Camp(props, center * CFrame.new(wallSpot(rng, dims, 9)), rng)
+			local campSpot = wallSpot(rng, dims, 9)
+			CaveProps.Camp(props, center * CFrame.new(campSpot), rng)
+			if rng.float() < Loot.LORE_CHANCE_CAMP then
+				LootProps.LoreNote(model, center * CFrame.new(campSpot * 0.8), rng)
+			end
 		end
 	elseif kind == "Start" or kind == "Extraction" then
 		-- Num canto (cantos nunca têm porta), com a fileira encostada na parede.
@@ -407,7 +483,8 @@ local function settleArtCrystals(model: Model)
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { workspace.Terrain }
 	for _, child in model:GetChildren() do
-		if child:IsA("Model") and child:HasTag("Crystal") and child:FindFirstChild("Crystal") then
+		local settles = child:GetAttribute("Settle") == true or (child:HasTag("Crystal") and child:FindFirstChild("Crystal") ~= nil)
+		if child:IsA("Model") and settles then
 			local cf, size = child:GetBoundingBox()
 			local bottom = cf.Position.Y - size.Y / 2
 			local hit = workspace:Raycast(Vector3.new(cf.Position.X, bottom + SETTLE_MAX_LIFT + 1, cf.Position.Z), Vector3.new(0, -(SETTLE_MAX_LIFT + 2), 0), params)

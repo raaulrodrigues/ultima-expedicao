@@ -64,6 +64,9 @@ local Definitions: { [string]: Definition } = {
 	ChooseRelic = { kind = "Event", direction = "ToServer", rate = 2, burst = 3, args = { Guard.Integer(1, 3) } },
 	RelicState = { kind = "Event", direction = "ToClient" },
 
+	-- Coisas para achar ------------------------------------------------------
+	LoreEntry = { kind = "Event", direction = "ToClient" },
+
 	-- Avisos na tela ---------------------------------------------------------
 	Notify = { kind = "Event", direction = "ToClient" },
 

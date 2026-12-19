@@ -7,6 +7,8 @@
 - [ ] Teste real com 2+ jogadores (Studio: Test > Clients and Servers) — o MCP só roda Play solo.
 - [ ] Sons (passos, mineração, criaturas, desabamento): não adicionados por falta de assets verificados.
 - [ ] Pós-MVP: novos biomas, classes.
-- [ ] Arte: importar Rastejante e Observador (assets/fbx/*.fbx; animações também em assets/fbx/anim) e publicar as animações para ServerStorage.Assets.Creatures.
+- [ ] Arte: criaturas texturizadas já no place; falta publicar as animações (Raul) e montar a pasta Animations com os IDs.
 - [ ] luau-lsp não está instalado no PC do Raul (não deu para rodar `luau-lsp analyze` no commit dos cristais; código testado em Play).
 - Blender 5.3 + MCP funcionando (2026-12-19). Modelos gerados por script em assets/blender/scripts.
+- [ ] Testar no Studio: temas de sala, veios de ferro/âmbar, baús/cofres/kits/diários, tempo de geração do mapa maior, criaturas extras.
+- [ ] Modelos de arte (Blender) para ferro, âmbar, baú e cofre; hoje são greybox.

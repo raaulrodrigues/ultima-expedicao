@@ -37,6 +37,10 @@ local Migrations: { [number]: (data: any) -> () } = {
 		data.crystals.iron = data.crystals.iron or 0
 		data.crystals.amber = data.crystals.amber or 0
 	end,
+	-- v2 → v3: diários da Expedição Aurora já lidos.
+	[2] = function(data)
+		data.loreFound = data.loreFound or {}
+	end,
 }
 
 local function migrate(data: any)
@@ -63,6 +67,7 @@ local function snapshot(data: Types.ProfileData): Types.ProfileSnapshot
 		upgrades = table.clone(data.upgrades),
 		stats = table.clone(data.stats),
 		relicsDiscovered = table.clone(data.relicsDiscovered),
+		loreFound = table.clone(data.loreFound),
 	}
 end
 

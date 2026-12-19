@@ -27,6 +27,7 @@ export type ProfileData = {
 	crystals: Crystals,
 	upgrades: Upgrades,
 	relicsDiscovered: { [string]: boolean },
+	loreFound: { [string]: boolean },
 	stats: Stats,
 }
 
@@ -36,6 +37,7 @@ export type ProfileSnapshot = {
 	upgrades: Upgrades,
 	stats: Stats,
 	relicsDiscovered: { [string]: boolean },
+	loreFound: { [string]: boolean },
 }
 
 -- Carga que o jogador leva durante a expedição (não é salva até a extração).

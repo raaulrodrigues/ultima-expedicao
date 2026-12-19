@@ -9,13 +9,14 @@ Data.STORE_NAME = "PlayerProfiles_v1"
 
 -- Versão atual do formato do perfil. Ao mudar o formato, aumente e escreva a
 -- migração em DataService.Migrations.
-Data.SCHEMA_VERSION = 2
+Data.SCHEMA_VERSION = 3
 
 Data.TEMPLATE = {
-	version = 2,
+	version = 3,
 	crystals = { common = 0, rare = 0, iron = 0, amber = 0 },
 	upgrades = { backpack = 0, pickaxe = 0, health = 0 },
 	relicsDiscovered = {},
+	loreFound = {},
 	stats = { expeditions = 0, extractions = 0, deaths = 0, deepestRoom = 0 },
 } :: Types.ProfileData
 
