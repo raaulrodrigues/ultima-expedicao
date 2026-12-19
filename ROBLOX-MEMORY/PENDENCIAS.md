@@ -1,6 +1,5 @@
 # Pendências
 - [ ] Raul confirmar 1 a 4 jogadores no MVP (adotado provisoriamente).
-- [ ] Raul conferir Lighting > LightingStyle = Realistic e salvar o place (Ctrl+S; MCP não salva).
 - [ ] Renomear o place/experiência para "Última Expedição" (opcional, Raul).
 - [ ] Remover o DebugService/DebugController antes de publicar para jogadores (já são bloqueados fora do Studio).
 - [ ] Checagem de velocidade/teleporte no servidor (anti speed hack) antes de publicar.
