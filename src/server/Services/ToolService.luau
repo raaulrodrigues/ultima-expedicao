@@ -59,6 +59,53 @@ local function makePickaxe(): Tool
 	return tool
 end
 
+local function makeNailGun(): Tool
+	local tool = Instance.new("Tool")
+	tool.Name = "NailGun"
+	tool.ToolTip = "Disparador de Pregos"
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool.GripPos = Vector3.new(0, -0.3, 0.6)
+
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.5, 1.2, 0.6)
+	handle.Color = P.RockDark
+	handle.Material = Enum.Material.Metal
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.Parent = tool
+
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Size = Vector3.new(0.7, 0.8, 2.4)
+	body.Color = P.Metal
+	body.Material = Enum.Material.Metal
+	body.CanCollide = false
+	body.Massless = true
+	body.CFrame = handle.CFrame * CFrame.new(0, 0.7, -0.7)
+	body.Parent = tool
+	weld(handle, body)
+
+	local stripe = Instance.new("Part")
+	stripe.Name = "Stripe"
+	stripe.Size = Vector3.new(0.72, 0.15, 1.6)
+	stripe.Color = P.Foundation
+	stripe.Material = Enum.Material.Neon
+	stripe.CanCollide = false
+	stripe.Massless = true
+	stripe.CFrame = body.CFrame * CFrame.new(0, 0.42, 0)
+	stripe.Parent = tool
+	weld(body, stripe)
+
+	local muzzle = Instance.new("Attachment")
+	muzzle.Name = "Muzzle"
+	muzzle.Position = Vector3.new(0, 0, -1.25)
+	muzzle.Parent = body
+
+	return tool
+end
+
 local function equip(player: Player)
 	local backpack = player:WaitForChild("Backpack", 10)
 	if not backpack then
@@ -66,6 +113,9 @@ local function equip(player: Player)
 	end
 	if not backpack:FindFirstChild("Pickaxe") then
 		makePickaxe().Parent = backpack
+	end
+	if not backpack:FindFirstChild("NailGun") then
+		makeNailGun().Parent = backpack
 	end
 end
 

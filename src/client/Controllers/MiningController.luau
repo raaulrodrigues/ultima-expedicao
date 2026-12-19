@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Mining = require(ReplicatedStorage.Shared.Config.Mining)
 local Net = require(ReplicatedStorage.Shared.Net)
 local World = require(ReplicatedStorage.Shared.Config.World)
@@ -103,6 +104,29 @@ local function swing(tool: Tool)
 	local crystal = pickTarget()
 	if crystal then
 		Net.Client.Fire("MineCrystal", crystal)
+		return
+	end
+	-- Sem cristal na mira: golpe corpo a corpo na criatura mais próxima à frente.
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local best: Model? = nil
+	local bestDistance = Combat.Melee.range - 0.5
+	for _, creature in CollectionService:GetTagged("Creature") do
+		if creature:IsA("Model") and creature.Parent then
+			local distance = edgeDistance(creature, root.Position)
+			local toCreature = (creature:GetPivot().Position - root.Position) * Vector3.new(1, 0, 1)
+			local facing = if toCreature.Magnitude > 0 then root.CFrame.LookVector:Dot(toCreature.Unit) else 1
+			if distance < bestDistance and facing > 0.3 then
+				best = creature
+				bestDistance = distance
+			end
+		end
+	end
+	if best then
+		Net.Client.Fire("MeleeHit", best)
 	end
 end
 

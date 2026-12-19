@@ -31,7 +31,47 @@ local function shardBurst(position: Vector3, color: Color3, count: number, speed
 	end
 end
 
+local function tracer(origin: Vector3, hit: Vector3, color: Color3)
+	local distance = (hit - origin).Magnitude
+	if distance < 0.5 then
+		return
+	end
+	local beam = Instance.new("Part")
+	beam.Anchored = true
+	beam.CanCollide = false
+	beam.CanQuery = false
+	beam.CanTouch = false
+	beam.CastShadow = false
+	beam.Material = Enum.Material.Neon
+	beam.Color = color
+	beam.Size = Vector3.new(0.08, 0.08, distance)
+	beam.CFrame = CFrame.lookAt(origin, hit) * CFrame.new(0, 0, -distance / 2)
+	beam.Parent = workspace
+	TweenService:Create(beam, TweenInfo.new(0.12), { Transparency = 1 }):Play()
+	Debris:AddItem(beam, 0.15)
+end
+
+function FxController:Init(controllers)
+	controllers.CombatController.LocalShot:Connect(function(origin: Vector3, hit: Vector3)
+		tracer(origin, hit, World.Palette.Foundation)
+		shardBurst(hit, World.Palette.Concrete, 3, 2)
+	end)
+end
+
 function FxController:Start()
+	local localUserId = game:GetService("Players").LocalPlayer.UserId
+	Net.Client.On("ShotFx", function(payload: any)
+		if type(payload) ~= "table" or typeof(payload.origin) ~= "Vector3" or typeof(payload.hit) ~= "Vector3" then
+			return
+		end
+		if payload.hitCreature then
+			shardBurst(payload.hit, World.Palette.Danger, 6, 4)
+		end
+		if payload.shooter ~= localUserId and not payload.melee then
+			tracer(payload.origin, payload.hit, World.Palette.Foundation)
+		end
+	end)
+
 	Net.Client.On("CrystalFx", function(payload: any)
 		if type(payload) ~= "table" or typeof(payload.position) ~= "Vector3" then
 			return

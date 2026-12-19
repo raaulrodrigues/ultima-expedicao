@@ -38,6 +38,14 @@ local Definitions: { [string]: Definition } = {
 	InventorySnapshot = { kind = "Event", direction = "ToClient" },
 	RequestInventory = { kind = "Function", direction = "ToServer", rate = 1, burst = 3, args = {} },
 
+	-- Combate -----------------------------------------------------------------
+	FireNailGun = { kind = "Event", direction = "ToServer", rate = 6, burst = 8, args = { Guard.Vector3(1.05) } },
+	ReloadNailGun = { kind = "Event", direction = "ToServer", rate = 2, burst = 3, args = {} },
+	MeleeHit = { kind = "Event", direction = "ToServer", rate = 4, burst = 6, args = { Guard.InstanceIn(workspace, "Model") } },
+	AmmoState = { kind = "Event", direction = "ToClient" },
+	ShotFx = { kind = "Event", direction = "ToClient" },
+	DamageFx = { kind = "Event", direction = "ToClient" },
+
 	-- Avisos na tela ---------------------------------------------------------
 	Notify = { kind = "Event", direction = "ToClient" },
 
@@ -49,6 +57,7 @@ local Definitions: { [string]: Definition } = {
 		args = { Guard.OneOf({ "common", "rare" }), Guard.Integer(1, 100) },
 		studioOnly = true,
 	},
+	DebugDamageSelf = { kind = "Event", direction = "ToServer", rate = 3, args = { Guard.Integer(1, 1000) }, studioOnly = true },
 }
 
 return table.freeze(Definitions)

@@ -70,7 +70,7 @@ function HudController:Init(controllers: any)
 	bar.Parent = gui
 
 	-- Dicas (canto superior esquerdo), só para teclado
-	local hints = label(gui, "Shift correr  ·  F lanterna  ·  1 picareta  ·  clique minerar  ·  E interagir", 12, QUIET, Enum.Font.Gotham)
+	local hints = label(gui, "Shift correr  ·  F lanterna  ·  1 picareta  ·  2 pregos  ·  R recarregar  ·  E interagir", 12, QUIET, Enum.Font.Gotham)
 	hints.Position = UDim2.fromOffset(16, 16)
 	hints.Visible = UserInputService.KeyboardEnabled
 
@@ -173,6 +173,83 @@ function HudController:Init(controllers: any)
 			toast:Destroy()
 		end)
 	end)
+
+	-- Vida (canto inferior esquerdo)
+	local healthFrame = Instance.new("Frame")
+	healthFrame.Name = "Health"
+	healthFrame.AnchorPoint = Vector2.new(0, 1)
+	healthFrame.Position = UDim2.new(0, 16, 1, -16)
+	healthFrame.Size = UDim2.fromOffset(220, 40)
+	healthFrame.BackgroundColor3 = P.RockDark
+	healthFrame.BackgroundTransparency = 0.15
+	healthFrame.BorderSizePixel = 0
+	corner(healthFrame, 8)
+	local healthStroke = Instance.new("UIStroke")
+	healthStroke.Color = P.RockLit
+	healthStroke.Parent = healthFrame
+	local healthText = label(healthFrame, "VIDA  100", 12, QUIET, Enum.Font.GothamBold)
+	healthText.Position = UDim2.fromOffset(12, 6)
+	local healthTrack = Instance.new("Frame")
+	healthTrack.Position = UDim2.fromOffset(12, 24)
+	healthTrack.Size = UDim2.new(1, -24, 0, 8)
+	healthTrack.BackgroundColor3 = Color3.fromRGB(40, 20, 20)
+	healthTrack.BorderSizePixel = 0
+	corner(healthTrack, 4)
+	healthTrack.Parent = healthFrame
+	local healthFill = Instance.new("Frame")
+	healthFill.Size = UDim2.fromScale(1, 1)
+	healthFill.BackgroundColor3 = P.Danger
+	healthFill.BorderSizePixel = 0
+	corner(healthFill, 4)
+	healthFill.Parent = healthTrack
+	healthFrame.Parent = gui
+
+	-- Munição (acima da mochila, só com a arma equipada)
+	local ammo = label(gui, "PREGOS  12/12", 14, P.Foundation, Enum.Font.GothamBold)
+	ammo.AnchorPoint = Vector2.new(1, 1)
+	ammo.Position = UDim2.new(1, -20, 1, -88)
+	ammo.Visible = false
+	controllers.CombatController.AmmoChanged:Connect(function(current: number, magazine: number, reloading: boolean, isEquipped: boolean)
+		ammo.Visible = isEquipped
+		ammo.Text = if reloading then "RECARREGANDO..." else `PREGOS  {current}/{magazine}`
+		ammo.TextColor3 = if current == 0 and not reloading then P.Danger else P.Foundation
+	end)
+
+	-- Vinheta de dano
+	local vignette = Instance.new("Frame")
+	vignette.Name = "DamageVignette"
+	vignette.Size = UDim2.fromScale(1, 1)
+	vignette.BackgroundColor3 = P.Danger
+	vignette.BackgroundTransparency = 1
+	vignette.BorderSizePixel = 0
+	vignette.ZIndex = 0
+	vignette.Parent = gui
+	Net.Client.On("DamageFx", function(payload: any)
+		local amount = if type(payload) == "table" then tonumber(payload.amount) or 10 else 10
+		vignette.BackgroundTransparency = math.clamp(0.85 - amount / 100, 0.55, 0.85)
+		TweenService:Create(vignette, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+	end)
+
+	local function bindHumanoid(character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+		if not humanoid then
+			return
+		end
+		local function refresh()
+			local ratio = math.clamp(humanoid.Health / math.max(1, humanoid.MaxHealth), 0, 1)
+			healthFill.Size = UDim2.fromScale(ratio, 1)
+			healthText.Text = `VIDA  {math.ceil(humanoid.Health)}`
+			healthText.TextColor3 = if ratio < 0.3 then P.Danger else QUIET
+		end
+		humanoid.HealthChanged:Connect(refresh)
+		humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(refresh)
+		refresh()
+	end
+	local localPlayer = Players.LocalPlayer
+	localPlayer.CharacterAdded:Connect(bindHumanoid)
+	if localPlayer.Character then
+		task.spawn(bindHumanoid, localPlayer.Character)
+	end
 
 	controllers.ExpeditionController.ZoneChanged:Connect(refreshZone)
 	controllers.ExpeditionController.StateChanged:Connect(refreshZone)

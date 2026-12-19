@@ -24,8 +24,8 @@ local function buildPanel()
 	local frame = Instance.new("TextLabel")
 	frame.Name = "Info"
 	frame.AnchorPoint = Vector2.new(0, 1)
-	frame.Position = UDim2.new(0, 12, 1, -12)
-	frame.Size = UDim2.fromOffset(300, 92)
+	frame.Position = UDim2.new(0, 12, 1, -70)
+	frame.Size = UDim2.fromOffset(330, 92)
 	frame.BackgroundColor3 = Color3.fromRGB(20, 26, 36)
 	frame.BackgroundTransparency = 0.15
 	frame.TextColor3 = Color3.fromRGB(236, 242, 250)
@@ -60,7 +60,7 @@ function DebugController:Init(controllers)
 	controllers.DataController.Changed:Connect(function(snapshot)
 		if label then
 			label.Text = string.format(
-				"[DEBUG Etapa 0]\nCristais comuns: %d\nCristais raros:  %d\nK +1 comum | L +1 raro | J spam x100",
+				"[DEBUG Etapa 0]\nCristais comuns: %d\nCristais raros:  %d\nK +1 comum | L +1 raro | J spam | H -25 vida",
 				snapshot.crystals.common,
 				snapshot.crystals.rare
 			)
@@ -80,6 +80,13 @@ function DebugController:Init(controllers)
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.L)
+
+	ContextActionService:BindAction("DebugDamage", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			Net.Client.Fire("DebugDamageSelf", 25)
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.H)
 
 	ContextActionService:BindAction("DebugSpam", function(_, state)
 		if state == Enum.UserInputState.Begin then
