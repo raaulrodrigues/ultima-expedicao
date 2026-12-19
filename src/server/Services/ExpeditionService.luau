@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Net)
+local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 local World = require(ReplicatedStorage.Shared.Config.World)
 local PartKit = require(game:GetService("ServerStorage"):WaitForChild("World"):WaitForChild("PartKit"))
 
@@ -16,6 +17,9 @@ local ExpeditionService = {
 	Name = "ExpeditionService",
 	State = "Idle" :: State,
 	Seed = 0,
+	-- Disparado depois do mapa gerado (recebe o resultado de GenerationService:Generate).
+	Started = Signal.new() :: Signal.Signal<any>,
+	Ended = Signal.new() :: Signal.Signal<()>,
 }
 
 local services: any
@@ -88,9 +92,11 @@ local function startExpedition()
 		end)
 	end
 	broadcast()
+	ExpeditionService.Started:Fire(current)
 end
 
 local function endExpedition()
+	ExpeditionService.Ended:Fire()
 	services.GenerationService:Clear()
 	current = nil
 	ExpeditionService.State = "Idle"
@@ -126,6 +132,11 @@ local function onElevator(player: Player)
 		teleport(member, current.spawnCFrame, index)
 	end
 	print(`[Expedition] {#group} jogador(es) desceram. Seed {ExpeditionService.Seed}`)
+end
+
+-- Expedição em andamento (ou nil).
+function ExpeditionService:Current(): any
+	return current
 end
 
 function ExpeditionService:Init(allServices)

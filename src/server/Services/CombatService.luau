@@ -64,6 +64,10 @@ end
 
 local function damageCreature(creature: Model, amount: number, player: Player)
 	local humanoid = creature:FindFirstChildOfClass("Humanoid")
+	-- O Observador fica invulnerável enquanto alguém olha para ele.
+	if creature:GetAttribute("Invulnerable") == true then
+		return
+	end
 	if humanoid and humanoid.Health > 0 then
 		humanoid:TakeDamage(amount)
 		CombatService.CreatureDamaged:Fire(creature, amount, player)

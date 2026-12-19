@@ -46,6 +46,11 @@ local Definitions: { [string]: Definition } = {
 	ShotFx = { kind = "Event", direction = "ToClient" },
 	DamageFx = { kind = "Event", direction = "ToClient" },
 
+	-- Criaturas e ruído -----------------------------------------------------
+	ReportLook = { kind = "Event", direction = "ToServer", rate = 8, burst = 10, args = { Guard.Vector3(1.05) } },
+	NoiseLevel = { kind = "Event", direction = "ToClient" },
+	AbyssEvent = { kind = "Event", direction = "ToClient" },
+
 	-- Avisos na tela ---------------------------------------------------------
 	Notify = { kind = "Event", direction = "ToClient" },
 
