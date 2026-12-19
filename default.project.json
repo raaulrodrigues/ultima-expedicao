@@ -2,6 +2,16 @@
   "name": "UltimaExpedicao",
   "tree": {
     "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "FallenPartsDestroyHeight": -5000
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future"
+      }
+    },
     "ReplicatedStorage": {
       "Shared": {
         "$path": "src/shared"
