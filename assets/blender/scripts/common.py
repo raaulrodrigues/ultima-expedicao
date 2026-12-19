@@ -141,21 +141,21 @@ def save_blend(name):
     bpy.ops.wm.save_as_mainfile(filepath=f"{BLEND_DIR}/{name}.blend", compress=True)
 
 
-def export_fbx(name, objects=None, animations=False):
+def export_fbx(name, objects=None, animations=False, all_actions=True):
     objs = objects or [o for o in bpy.context.scene.objects if not o.name.startswith("Preview_")]
     win = bpy.context.window_manager.windows[0]
     with bpy.context.temp_override(window=win, scene=bpy.context.scene,
                                    view_layer=bpy.context.scene.view_layers[0],
                                    selected_objects=objs, active_object=objs[0]):
-        _do_export_fbx(name, animations)
+        _do_export_fbx(name, animations, all_actions)
 
 
-def _do_export_fbx(name, animations):
+def _do_export_fbx(name, animations, all_actions=True):
     bpy.ops.export_scene.fbx(
         filepath=f"{FBX_DIR}/{name}.fbx",
         use_selection=True,
         object_types={"EMPTY", "MESH", "ARMATURE"},
-        global_scale=1.0,
+        global_scale=0.01,  # o FBX sai em cm (x100); 0.01 deixa os valores crus = studs, que é o que o Import 3D usa
         apply_unit_scale=True,
         apply_scale_options="FBX_SCALE_NONE",
         axis_forward="-Z",
@@ -164,7 +164,7 @@ def _do_export_fbx(name, animations):
         mesh_smooth_type="FACE",
         add_leaf_bones=False,
         bake_anim=animations,
-        bake_anim_use_all_actions=animations,
+        bake_anim_use_all_actions=animations and all_actions,
         bake_anim_use_nla_strips=False,
         bake_anim_force_startend_keying=True,
         bake_anim_simplify_factor=0.0,
