@@ -33,7 +33,11 @@ function CaveSkin.SetupMaterials()
 	terrain:SetMaterialColor(M.Limestone, Color3.fromRGB(112, 120, 132))
 	terrain:SetMaterialColor(M.Grass, Color3.fromRGB(96, 112, 70))
 	terrain:SetMaterialColor(M.Sand, Color3.fromRGB(150, 132, 104))
-	terrain.Decoration = true
+	-- Terrain.Decoration só pode ser alterado por plugin/Studio (capability PluginOrOpenCloud);
+	-- num script de jogo ele derruba o boot do servidor. Fica ligado no place salvo.
+	pcall(function()
+		terrain.Decoration = true
+	end)
 end
 
 local function hideShell(model: Model)
