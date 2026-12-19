@@ -275,8 +275,8 @@ local function decorate(model: Model, center: CFrame, room: Layout.Room, dims: D
 			local lamp = PartKit.Part({ Name = "Lamp", Size = Vector3.new(1.6, 1, 1.6), CFrame = center * CFrame.new(offset + Vector3.new(0, 10.4, 0)), Color = P.Foundation, Material = Enum.Material.Neon, Parent = model })
 			PartKit.Light(lamp, P.Foundation, 22, 1.3)
 		end
-		PartKit.Part({ Name = "ReturnConsole", Size = Vector3.new(3, 4, 2), CFrame = center * CFrame.new(0, 2.6, 9), Color = P.RockDark, Material = Enum.Material.Metal, Parent = model })
-		PartKit.Part({ Name = "ReturnScreen", Size = Vector3.new(2.6, 1.4, 0.2), CFrame = center * CFrame.new(0, 3.9, 7.9), Color = P.Foundation, Material = Enum.Material.Neon, Parent = model })
+		PartKit.Part({ Name = "ReturnConsole", Size = Vector3.new(3, 4, 2), CFrame = center * CFrame.new(10, 2.6, 7) * CFrame.Angles(0, math.rad(-35), 0), Color = P.RockDark, Material = Enum.Material.Metal, Parent = model })
+		PartKit.Part({ Name = "ReturnScreen", Size = Vector3.new(2.6, 1.4, 0.2), CFrame = center * CFrame.new(10, 2.6, 7) * CFrame.Angles(0, math.rad(-35), 0) * CFrame.new(0, 1.3, -1.1), Color = P.Foundation, Material = Enum.Material.Neon, Parent = model })
 		marker(model, "PlayerSpawn", "PlayerSpawn", center * CFrame.new(0, 3, -4))
 		crystalCluster(model, center * CFrame.new(wallSpot(rng, dims, 4)), rng, "common")
 		return
@@ -352,8 +352,10 @@ local function dress(model: Model, center: CFrame, room: Layout.Room, dims: Dims
 			CaveProps.Camp(props, center * CFrame.new(wallSpot(rng, dims, 9)), rng)
 		end
 	elseif kind == "Start" or kind == "Extraction" then
-		local spot = wallSpot(rng, dims, 5)
-		CaveProps.Supplies(props, CFrame.lookAt(center.Position + spot, center.Position) * CFrame.Angles(0, math.pi / 2, 0), rng)
+		-- Num canto (cantos nunca têm porta), com a fileira encostada na parede.
+		local sx = if rng.float() < 0.5 then -1 else 1
+		local sz = if rng.float() < 0.5 then -1 else 1
+		CaveProps.Supplies(props, center * CFrame.new(sx * (dims.hx - 10), 0, sz * (dims.hz - 3)), rng)
 	end
 	props.Parent = model
 end

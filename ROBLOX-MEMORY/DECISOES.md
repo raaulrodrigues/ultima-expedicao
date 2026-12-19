@@ -13,3 +13,4 @@
 - 2026-12-19: relíquias: 1 altar por expedição na sala de profundidade ≈ metade do mapa; cada jogador escolhe 1 entre 3 por expedição; efeito até extração/morte/abandono. 6 relíquias no MVP.
 - 2026-12-19: balanceamento (tests/balance.spec.luau): ruído tiro 4, mineração 4, decaimento 4/s, audição 12×; 1ª melhoria em ~1,2 extração, todas em ~25; grupo amortece ruído 25% por jogador extra.
 - 2026-12-19: passe de arte fase A aprovado pelo Raul ("Já adiciona agora"): cavernas com Terrain por cima da casca de peças (que fica invisível como colisão), detalhes por código (CaveProps), cristais facetados, pós-processamento por zona, paisagem de terreno na base. Plano completo: https://claude.ai/artifact/CCBP9oPnZYGPVHoxYz3oKP
+- 2026-12-19: expedição solo levava ~1–1,5 min; cristal comum passou de 3 para 5 golpes e raro de 5 para 8.
