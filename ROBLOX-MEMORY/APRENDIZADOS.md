@@ -21,3 +21,6 @@
 - Terreno recém-escrito (FillBlock/FillBall) não aparece em workspace:Raycast até o próximo passo da física. Por isso o RoomBuilder assenta os cristais de arte com task.delay(0.1) depois do CaveSkin (o piso de terreno fica ~2 studs acima do chão da sala).
 - Cristais de arte: Glass (Transparency 0.15, Reflectance 0.1) mostra as facetas; Neon estoura no Bloom e vira uma mancha. Usar Glass + a PointLight que o RoomBuilder já cria.
 - Rojo: se o plugin estiver desconectado, o Studio roda código velho sem aviso. Conferir com `ServerStorage.__Rojo_SessionLock.Value` (nil = desconectado) antes de testar.
+- Import 3D não traz cor de material do Blender (só texturas): sem textura tudo chega branco. Texturas = bake (assets/blender/scripts/texturas.py) + FBX com path_mode COPY e embed_textures. Cristais e olhos ficam sem textura para manter Glass/Neon no Roblox.
+- Rig importado pelo Import 3D: Model com RootPart, AnimationController, Motor6D por MeshPart, Bones e as ações do FBX como KeyframeSequences em AnimSaves (não publicadas).
+- Bake no Blender pelo MCP: ~35 s por mapa 1024 em GPU (cor, rugosidade, normal); rodar um objeto por chamada se houver muitos.
