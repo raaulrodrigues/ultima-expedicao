@@ -24,3 +24,4 @@
 - Import 3D não traz cor de material do Blender (só texturas): sem textura tudo chega branco. Texturas = bake (assets/blender/scripts/texturas.py) + FBX com path_mode COPY e embed_textures. Cristais e olhos ficam sem textura para manter Glass/Neon no Roblox.
 - Rig importado pelo Import 3D: Model com RootPart, AnimationController, Motor6D por MeshPart, Bones e as ações do FBX como KeyframeSequences em AnimSaves (não publicadas).
 - Bake no Blender pelo MCP: ~35 s por mapa 1024 em GPU (cor, rugosidade, normal); rodar um objeto por chamada se houver muitos.
+- O Import 3D com FBX texturizado cria SurfaceAppearance (ColorMap/NormalMap/RoughnessMap) sozinho. No Abismo a cor assada ficou clara demais (bege sob a luz quente); corrigido com SurfaceAppearance.Color (Rastejante 95,110,140; Observador 85,85,105). Próximos bakes: albedo mais escuro.
