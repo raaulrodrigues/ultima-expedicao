@@ -12,3 +12,4 @@
 - Mudanças de mapeamento/propriedades no default.project.json exigem Disconnect/Connect no plugin do Rojo (não dá para clicar pelo MCP). Subpastas de pastas já mapeadas sincronizam sozinhas.
 - O MCP não tem comando de salvar o place: o Raul precisa apertar Ctrl+S fora do Play.
 - O Studio do Raul roda pelo Bloxstrap; o controle de tela (computer use) não alcança essa janela.
+- Luau strict: passar `rng.range(...)` (retorno any) como último argumento de CFrame.new quebra a escolha de overload (vira variádico). Tipar o rng com um type explícito resolve.

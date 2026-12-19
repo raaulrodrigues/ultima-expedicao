@@ -8,6 +8,7 @@ local World = require(ReplicatedStorage.Shared.Config.World)
 local WorldFolder = ServerStorage:WaitForChild("World")
 local Layout = require(WorldFolder:WaitForChild("Layout"))
 local RoomBuilder = require(WorldFolder:WaitForChild("RoomBuilder"))
+local CaveSkin = require(WorldFolder:WaitForChild("CaveSkin"))
 
 export type Expedition = {
 	seed: number,
@@ -21,8 +22,17 @@ export type Expedition = {
 local GenerationService = { Name = "GenerationService" }
 
 local current: Model? = nil
+local currentLayout: Layout.Layout? = nil
+
+function GenerationService:Init()
+	CaveSkin.SetupMaterials()
+end
 
 function GenerationService:Clear()
+	if currentLayout then
+		CaveSkin.Clear(currentLayout, World.ABYSS_ORIGIN)
+		currentLayout = nil
+	end
 	if current then
 		current:Destroy()
 		current = nil
@@ -68,6 +78,7 @@ function GenerationService:Generate(seed: number): Expedition
 	end
 	model.Parent = workspace
 	current = model
+	currentLayout = layout
 
 	assert(startRoom and extractionRoom, "sala inicial ou de extração ausente")
 	local spawnMarker = startRoom:FindFirstChild("PlayerSpawn") :: BasePart

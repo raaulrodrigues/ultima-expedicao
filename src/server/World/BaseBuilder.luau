@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local World = require(ReplicatedStorage.Shared.Config.World)
 local PartKit = require(script.Parent.PartKit)
+local BaseLandscape = require(script.Parent.BaseLandscape)
 
 local P = World.Palette
 local BaseBuilder = {}
@@ -91,6 +92,7 @@ function BaseBuilder.Build(): BaseRefs
 	spawn.TopSurface = Enum.SurfaceType.Smooth
 	spawn.Parent = model
 
+	BaseLandscape.Build(model)
 	model.Parent = workspace
 	return {
 		Model = model,

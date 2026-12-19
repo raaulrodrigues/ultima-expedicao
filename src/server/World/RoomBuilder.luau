@@ -9,6 +9,8 @@ local GenerationConfig = require(ReplicatedStorage.Shared.Config.Generation)
 local World = require(ReplicatedStorage.Shared.Config.World)
 local Layout = require(script.Parent.Layout)
 local PartKit = require(script.Parent.PartKit)
+local CaveSkin = require(script.Parent.CaveSkin)
+local CaveProps = require(script.Parent.CaveProps)
 
 local P = World.Palette
 local CELL = GenerationConfig.CELL_SIZE
@@ -142,19 +144,53 @@ local function crystalCluster(model: Model, base: CFrame, rng: any, kind: "commo
 		local w = if i == 1 then rng.range(2.2, 3) else rng.range(1.2, 2.2)
 		local tilt = CFrame.Angles(math.rad(rng.range(-25, 25)), math.rad(rng.range(0, 360)), math.rad(rng.range(-25, 25)))
 		local offset = if i == 1 then Vector3.zero else Vector3.new(rng.range(-2, 2), 0, rng.range(-2, 2))
+		local shardFrame = base * CFrame.new(offset) * tilt
 		local part = PartKit.Part({
 			Name = "Shard",
 			Size = Vector3.new(w, h, w),
-			CFrame = base * CFrame.new(offset) * tilt * CFrame.new(0, h / 2 - 0.5, 0),
+			CFrame = shardFrame * CFrame.new(0, h / 2 - 0.5, 0),
 			Color = color,
 			Material = Enum.Material.Glass,
-			Transparency = 0.05,
+			Transparency = 0.2,
+			Parent = cluster,
+		})
+		part.Reflectance = 0.15
+		-- Ponta facetada (bloco girado 45° que afina) e núcleo luminoso visto através do vidro.
+		local tipH = w * 1.3
+		PartKit.Part({
+			Name = "ShardTip",
+			Size = Vector3.new(w * 0.72, tipH, w * 0.72),
+			CFrame = shardFrame * CFrame.new(0, h - 0.5 + tipH / 2 - 0.3, 0) * CFrame.Angles(0, math.pi / 4, 0),
+			Color = color,
+			Material = Enum.Material.Glass,
+			Transparency = 0.2,
+			CastShadow = false,
+			Parent = cluster,
+		})
+		PartKit.Part({
+			Name = "ShardCore",
+			Size = Vector3.new(w * 0.35, h * 0.8, w * 0.35),
+			CFrame = shardFrame * CFrame.new(0, h / 2 - 0.5, 0),
+			Color = color,
+			Material = Enum.Material.Neon,
+			Transparency = 0.25,
+			CanCollide = false,
+			CastShadow = false,
 			Parent = cluster,
 		})
 		if i == 1 then
 			core = part
 		end
 	end
+	-- Base de rocha onde o cristal brota.
+	PartKit.Part({
+		Name = "CrystalBed",
+		Size = Vector3.new(rng.range(4, 5.5), 1.4, rng.range(4, 5.5)),
+		CFrame = base * CFrame.new(0, 0.3, 0) * CFrame.Angles(rng.range(-0.15, 0.15), rng.range(0, math.pi), rng.range(-0.15, 0.15)),
+		Color = Color3.fromRGB(46, 52, 64),
+		Material = Enum.Material.Basalt,
+		Parent = cluster,
+	})
 	if core then
 		PartKit.Light(core, color, if kind == "rare" then 18 else 14, if kind == "rare" then 1.6 else 1.1)
 		cluster.PrimaryPart = core
@@ -297,6 +333,31 @@ local function decorate(model: Model, center: CFrame, room: Layout.Room, dims: D
 	end
 end
 
+-- Passe de arte: detalhes de cenário (estalactites, pedras, acampamentos).
+local function dress(model: Model, center: CFrame, room: Layout.Room, dims: Dims, rng: any)
+	local kind = room.kind
+	local props = Instance.new("Folder")
+	props.Name = "Props"
+	local area = dims.hx * dims.hz
+	CaveProps.Stalactites(props, center, dims.hx, dims.hz, dims.height, rng, math.floor(area / (if kind == "Corridor" then 220 else 140)))
+	local boulders = if kind == "Start" or kind == "Extraction" then rng.int(1, 2) elseif kind == "Corridor" then rng.int(1, 3) else rng.int(3, 6)
+	for _ = 1, boulders do
+		CaveProps.Boulder(props, center * CFrame.new(wallSpot(rng, dims, 3)), rng)
+	end
+	if kind == "Chamber" or kind == "DeepVein" then
+		for _ = 1, rng.int(1, 3) do
+			CaveProps.Stalagmite(props, center * CFrame.new(wallSpot(rng, dims, 7)), rng)
+		end
+		if kind == "Chamber" and rng.float() < 0.25 then
+			CaveProps.Camp(props, center * CFrame.new(wallSpot(rng, dims, 9)), rng)
+		end
+	elseif kind == "Start" or kind == "Extraction" then
+		local spot = wallSpot(rng, dims, 5)
+		CaveProps.Supplies(props, CFrame.lookAt(center.Position + spot, center.Position) * CFrame.Angles(0, math.pi / 2, 0), rng)
+	end
+	props.Parent = model
+end
+
 function RoomBuilder.Build(parent: Instance, room: Layout.Room, origin: Vector3): Model
 	local rng = roomRng(room)
 	local dims = dimensionsFor(room, rng)
@@ -312,6 +373,8 @@ function RoomBuilder.Build(parent: Instance, room: Layout.Room, origin: Vector3)
 	buildShell(model, center, room, dims)
 	decorate(model, center, room, dims, rng)
 	ambientDust(model, center, room, dims)
+	CaveSkin.Room(model, center, room.kind, room.doors, dims, rng)
+	dress(model, center, room, dims, rng)
 	model.PrimaryPart = model:FindFirstChild("Floor") :: BasePart
 	model.Parent = parent
 	return model
