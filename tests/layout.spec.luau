@@ -2,15 +2,7 @@
 --   luau tests/layout.spec.luau
 local Layout = require("../src/server/World/Layout")
 
-local config = {
-	ROOM_MIN = 12,
-	ROOM_MAX = 20,
-	MAX_RADIUS = 6,
-	LOOP_CHANCE = 0.12,
-	CORRIDOR_CHANCE = 0.55,
-	DEEP_VEIN_FRACTION = 0.6,
-	DEEP_VEIN_CHANCE = 0.6,
-}
+local config = require("../src/shared/Config/Generation")
 
 local failures = 0
 local kinds = {}

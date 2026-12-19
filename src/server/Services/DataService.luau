@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local DataConfig = require(Shared.Config.Data)
 local Net = require(Shared.Net)
 local Signal = require(Shared.Util.Signal)
+local Resources = require(Shared.Config.Resources)
 local Types = require(Shared.Types)
 local ProfileStore = require(ServerStorage:WaitForChild("Packages"):WaitForChild("ProfileStore"))
 
@@ -31,7 +32,11 @@ local loadedWaiters: { [Player]: { thread } } = {}
 
 -- Migrações: cada função leva o perfil da versão N para N + 1.
 local Migrations: { [number]: (data: any) -> () } = {
-	-- [1] = function(data) data.novoCampo = 0 end,
+	-- v1 → v2: novos recursos (Ferro Abissal e Âmbar fóssil).
+	[1] = function(data)
+		data.crystals.iron = data.crystals.iron or 0
+		data.crystals.amber = data.crystals.amber or 0
+	end,
 }
 
 local function migrate(data: any)
@@ -46,9 +51,10 @@ local function migrate(data: any)
 end
 
 local function clampData(data: Types.ProfileData)
-	local crystals = data.crystals
-	crystals.common = math.clamp(math.floor(crystals.common), 0, DataConfig.MAX_CRYSTALS)
-	crystals.rare = math.clamp(math.floor(crystals.rare), 0, DataConfig.MAX_CRYSTALS)
+	local crystals = data.crystals :: any
+	for _, kind in Resources.KINDS do
+		crystals[kind] = math.clamp(math.floor(tonumber(crystals[kind]) or 0), 0, DataConfig.MAX_CRYSTALS)
+	end
 end
 
 local function snapshot(data: Types.ProfileData): Types.ProfileSnapshot
@@ -163,14 +169,11 @@ function DataService:Update(player: Player, mutator: (data: Types.ProfileData) -
 	return true
 end
 
-function DataService:AddCrystals(player: Player, kind: "common" | "rare", amount: number): boolean
+function DataService:AddCrystals(player: Player, kind: Resources.Kind, amount: number): boolean
 	assert(amount == math.floor(amount) and amount > 0, "quantidade inválida")
 	return self:Update(player, function(data: Types.ProfileData)
-		if kind == "common" then
-			data.crystals.common += amount
-		else
-			data.crystals.rare += amount
-		end
+		local crystals = data.crystals :: any
+		crystals[kind] += amount
 	end)
 end
 

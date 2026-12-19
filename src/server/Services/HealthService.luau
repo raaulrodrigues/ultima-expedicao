@@ -67,7 +67,7 @@ local function onCharacter(player: Player, character: Model)
 		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local inAbyss = root ~= nil and root.Position.Y < World.ABYSS_THRESHOLD_Y
 		local lost = InventoryService:Clear(player)
-		local carried = lost.common + lost.rare
+		local carried = InventoryService.Count(lost)
 		if inAbyss then
 			DataService:Update(player, function(data: any)
 				data.stats.deaths += 1

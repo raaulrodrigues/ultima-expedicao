@@ -60,9 +60,11 @@ function DebugController:Init(controllers)
 	controllers.DataController.Changed:Connect(function(snapshot)
 		if label then
 			label.Text = string.format(
-				"[DEBUG Etapa 0]\nCristais comuns: %d\nCristais raros:  %d\nK +1 comum | L +1 raro | J spam | H -25 vida",
+				"[DEBUG]\nComuns %d · Raros %d · Ferro %d · Âmbar %d\nK +1 comum | L +1 raro | J spam | H -25 vida",
 				snapshot.crystals.common,
-				snapshot.crystals.rare
+				snapshot.crystals.rare,
+				snapshot.crystals.iron or 0,
+				snapshot.crystals.amber or 0
 			)
 		end
 	end)

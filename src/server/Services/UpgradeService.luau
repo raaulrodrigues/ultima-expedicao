@@ -38,17 +38,18 @@ local function onPurchase(player: Player, id: string)
 		Net.Server.Fire("Notify", player, { text = "Nível máximo", kind = "warning" })
 		return
 	end
-	if data.crystals.common < cost.common or data.crystals.rare < cost.rare then
+	if not Upgrades.Affordable(data.crystals, cost) then
 		Net.Server.Fire("Notify", player, { text = "Cristais insuficientes", kind = "warning" })
 		return
 	end
 	local ok = services.DataService:Update(player, function(profile: any)
 		-- Confere de novo dentro da alteração, com os valores atuais.
-		if profile.upgrades[id] ~= level or profile.crystals.common < cost.common or profile.crystals.rare < cost.rare then
+		if profile.upgrades[id] ~= level or not Upgrades.Affordable(profile.crystals, cost) then
 			return
 		end
-		profile.crystals.common -= cost.common
-		profile.crystals.rare -= cost.rare
+		for kind, amount in cost :: any do
+			profile.crystals[kind] -= amount
+		end
 		profile.upgrades[id] = level + 1
 	end)
 	local after = services.DataService:Get(player)

@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Mining = require(ReplicatedStorage.Shared.Config.Mining)
+local Resources = require(ReplicatedStorage.Shared.Config.Resources)
 local Net = require(ReplicatedStorage.Shared.Net)
 local World = require(ReplicatedStorage.Shared.Config.World)
 
@@ -189,7 +190,8 @@ function MiningController:Start()
 		highlight.Adornee = target
 		highlight.Enabled = target ~= nil
 		if target then
-			highlight.OutlineColor = if target:GetAttribute("CrystalKind") == "rare" then World.Palette.CrystalRare else World.Palette.CrystalCommon
+			local resource = Resources.ById[target:GetAttribute("CrystalKind") :: any]
+			highlight.OutlineColor = if resource then resource.color else World.Palette.CrystalCommon
 		end
 	end)
 end

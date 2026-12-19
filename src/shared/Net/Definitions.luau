@@ -72,7 +72,7 @@ local Definitions: { [string]: Definition } = {
 		kind = "Event",
 		direction = "ToServer",
 		rate = 5,
-		args = { Guard.OneOf({ "common", "rare" }), Guard.Integer(1, 100) },
+		args = { Guard.OneOf({ "common", "rare", "iron", "amber" }), Guard.Integer(1, 100) },
 		studioOnly = true,
 	},
 	DebugDamageSelf = { kind = "Event", direction = "ToServer", rate = 3, args = { Guard.Integer(1, 1000) }, studioOnly = true },

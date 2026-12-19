@@ -16,7 +16,7 @@ local function check(ok: boolean, message: string)
 end
 
 -- 1) Cristais disponíveis por mapa (médias das faixas do RoomBuilder).
-local config = { ROOM_MIN = 12, ROOM_MAX = 20, MAX_RADIUS = 6, LOOP_CHANCE = 0.12, CORRIDOR_CHANCE = 0.55, DEEP_VEIN_FRACTION = 0.6, DEEP_VEIN_CHANCE = 0.6 }
+local config = require("../src/shared/Config/Generation")
 local COMMON_CLUSTERS = { Start = 1, Chamber = 4, Corridor = 1, DeepVein = 1.5, Extraction = 2 }
 local RARE_CLUSTERS = { DeepVein = 2.5 }
 local commonDrop = (Mining.Crystals.common.dropMin + Mining.Crystals.common.dropMax) / 2

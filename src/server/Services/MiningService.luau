@@ -58,7 +58,7 @@ local function onMine(player: Player, crystal: Model)
 	end
 
 	local kind = crystal:GetAttribute("CrystalKind")
-	local stats = if kind == "rare" then Mining.Crystals.rare elseif kind == "common" then Mining.Crystals.common else nil
+	local stats = if typeof(kind) == "string" then (Mining.Crystals :: any)[kind] else nil
 	if not stats then
 		return reject(player, "cristal sem tipo")
 	end
@@ -110,7 +110,7 @@ local function onMine(player: Player, crystal: Model)
 	Net.Server.FireAll("CrystalFx", { position = position, kind = kind, broken = true })
 	Net.Server.Fire("Notify", player, {
 		text = `+{added} {if added > 1 then stats.pluralName else stats.displayName}` .. (if added < amount then " (mochila cheia)" else ""),
-		kind = if kind == "rare" then "rare" else "common",
+		kind = kind :: string,
 	})
 	MiningService.Broken:Fire(player, kind :: string, added)
 end

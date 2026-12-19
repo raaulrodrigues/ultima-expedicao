@@ -4,6 +4,8 @@ local Mining = {
 	Crystals = table.freeze({
 		common = table.freeze({ hits = 5, dropMin = 1, dropMax = 2, displayName = "Cristal comum", pluralName = "Cristais comuns" }),
 		rare = table.freeze({ hits = 8, dropMin = 1, dropMax = 1, displayName = "Cristal raro", pluralName = "Cristais raros" }),
+		iron = table.freeze({ hits = 6, dropMin = 1, dropMax = 2, displayName = "Ferro Abissal", pluralName = "Ferro Abissal" }),
+		amber = table.freeze({ hits = 7, dropMin = 1, dropMax = 1, displayName = "Âmbar fóssil", pluralName = "Âmbares fósseis" }),
 	}),
 
 	Pickaxe = table.freeze({

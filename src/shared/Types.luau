@@ -1,9 +1,12 @@
 --!strict
 -- Tipos compartilhados entre cliente e servidor.
 
+-- Quantidade de cada recurso (ver Config/Resources).
 export type Crystals = {
 	common: number,
 	rare: number,
+	iron: number,
+	amber: number,
 }
 
 export type Upgrades = {
@@ -39,6 +42,8 @@ export type ProfileSnapshot = {
 export type Inventory = {
 	common: number,
 	rare: number,
+	iron: number,
+	amber: number,
 	capacity: number,
 }
 

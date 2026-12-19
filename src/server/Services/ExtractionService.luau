@@ -9,6 +9,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Extraction = require(ReplicatedStorage.Shared.Config.Extraction)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Resources = require(ReplicatedStorage.Shared.Config.Resources)
 local World = require(ReplicatedStorage.Shared.Config.World)
 local PartKit = require(ServerStorage:WaitForChild("World"):WaitForChild("PartKit"))
 local Common = require(ServerStorage:WaitForChild("World"):WaitForChild("Creatures"):WaitForChild("Common"))
@@ -43,8 +44,9 @@ local function extract(player: Player)
 	local cargo = services.InventoryService:Clear(player)
 	local depth = deepest[player] or 0
 	services.DataService:Update(player, function(data: any)
-		data.crystals.common += cargo.common
-		data.crystals.rare += cargo.rare
+		for _, kind in Resources.KINDS do
+			data.crystals[kind] += (cargo :: any)[kind]
+		end
 		data.stats.extractions += 1
 		data.stats.deepestRoom = math.max(data.stats.deepestRoom, depth)
 	end)
@@ -52,17 +54,17 @@ local function extract(player: Player)
 	services.ExpeditionService:ReturnToBase(player)
 	deepest[player] = nil
 	local parts = {}
-	if cargo.common > 0 then
-		table.insert(parts, `{cargo.common} comum(ns)`)
-	end
-	if cargo.rare > 0 then
-		table.insert(parts, `{cargo.rare} raro(s)`)
+	for _, resource in Resources.List do
+		local amount = (cargo :: any)[resource.id]
+		if amount > 0 then
+			table.insert(parts, `{amount} {resource.short}`)
+		end
 	end
 	Net.Server.Fire("Notify", player, {
 		text = if #parts > 0 then `Extração concluída: +{table.concat(parts, ", ")} no armazém` else "Extração concluída (mochila vazia)",
 		kind = "rare",
 	})
-	print(`[Extraction] {player.Name} extraiu {cargo.common} comuns e {cargo.rare} raros (profundidade {depth})`)
+	print(`[Extraction] {player.Name} extraiu {table.concat(parts, ", ")} (profundidade {depth})`)
 end
 
 local function finish(id: number)

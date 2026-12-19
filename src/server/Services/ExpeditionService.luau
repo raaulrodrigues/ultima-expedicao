@@ -144,7 +144,7 @@ local function startExpedition()
 				local lost = services.InventoryService:Clear(player)
 				services.RelicService:Clear(player)
 				returnToBase(player)
-				local carried = lost.common + lost.rare
+				local carried = services.InventoryService.Count(lost)
 				Net.Server.Fire("Notify", player, {
 					text = if carried > 0 then `Expedição abandonada. {carried} cristal(is) ficaram no Abismo.` else "Expedição abandonada.",
 					kind = "warning",

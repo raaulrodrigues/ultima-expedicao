@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
+local Resources = require(ReplicatedStorage.Shared.Config.Resources)
 local World = require(ReplicatedStorage.Shared.Config.World)
 
 local FxController = { Name = "FxController" }
@@ -76,7 +77,8 @@ function FxController:Start()
 		if type(payload) ~= "table" or typeof(payload.position) ~= "Vector3" then
 			return
 		end
-		local color = if payload.kind == "rare" then World.Palette.CrystalRare else World.Palette.CrystalCommon
+		local resource = Resources.ById[payload.kind]
+		local color = if resource then resource.color else World.Palette.CrystalCommon
 		if payload.broken then
 			shardBurst(payload.position, color, 16, 9)
 		else

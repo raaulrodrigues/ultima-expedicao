@@ -13,7 +13,7 @@ function DebugService:Init(services)
 		return
 	end
 	local Net = require(game:GetService("ReplicatedStorage").Shared.Net)
-	Net.Server.On("DebugAddCrystals", function(player: Player, kind: "common" | "rare", amount: number)
+	Net.Server.On("DebugAddCrystals", function(player: Player, kind: any, amount: number)
 		if DataService:AddCrystals(player, kind, amount) then
 			print(`[Debug] +{amount} cristal {kind} para {player.Name}`)
 		end

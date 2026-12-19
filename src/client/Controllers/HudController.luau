@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
+local Resources = require(ReplicatedStorage.Shared.Config.Resources)
 local Types = require(ReplicatedStorage.Shared.Types)
 local World = require(ReplicatedStorage.Shared.Config.World)
 
@@ -113,7 +114,7 @@ function HudController:Init(controllers: any)
 	pack.Name = "Backpack"
 	pack.AnchorPoint = Vector2.new(1, 1)
 	pack.Position = UDim2.new(1, -16, 1, -16)
-	pack.Size = UDim2.fromOffset(190, 64)
+	pack.Size = UDim2.fromOffset(250, 64)
 	pack.BackgroundColor3 = P.RockDark
 	pack.BackgroundTransparency = 0.15
 	pack.BorderSizePixel = 0
@@ -123,10 +124,13 @@ function HudController:Init(controllers: any)
 	packStroke.Parent = pack
 	local packTitle = label(pack, "MOCHILA  0/10", 13, QUIET, Enum.Font.GothamBold)
 	packTitle.Position = UDim2.fromOffset(12, 8)
-	local commonLabel = label(pack, "◆ 0", 16, P.CrystalCommon, Enum.Font.GothamBold)
-	commonLabel.Position = UDim2.fromOffset(12, 32)
-	local rareLabel = label(pack, "◆ 0", 16, P.CrystalRare, Enum.Font.GothamBold)
-	rareLabel.Position = UDim2.fromOffset(80, 32)
+	local kindLabels: { [string]: TextLabel } = {}
+	for i, resource in Resources.List do
+		local kindLabel = label(pack, "◆ 0", 16, resource.color, Enum.Font.GothamBold)
+		kindLabel.Name = "Kind_" .. resource.id
+		kindLabel.Position = UDim2.fromOffset(12 + (i - 1) * 58, 32)
+		kindLabels[resource.id] = kindLabel
+	end
 	local slots = Instance.new("Frame")
 	slots.Name = "Fill"
 	slots.Position = UDim2.new(0, 0, 1, -3)
@@ -137,11 +141,14 @@ function HudController:Init(controllers: any)
 	pack.Parent = gui
 
 	controllers.InventoryController.Changed:Connect(function(inventory: Types.Inventory)
-		local used = inventory.common + inventory.rare
+		local used = 0
+		for _, kind in Resources.KINDS do
+			local count = ((inventory :: any)[kind] or 0) :: number
+			used += count
+			kindLabels[kind].Text = `◆ {count}`
+		end
 		packTitle.Text = `MOCHILA  {used}/{inventory.capacity}`
 		packTitle.TextColor3 = if used >= inventory.capacity then P.Danger else QUIET
-		commonLabel.Text = `◆ {inventory.common}`
-		rareLabel.Text = `◆ {inventory.rare}`
 		slots.Size = UDim2.new(math.clamp(used / math.max(1, inventory.capacity), 0, 1), 0, 0, 3)
 		slots.BackgroundColor3 = if used >= inventory.capacity then P.Danger else P.CrystalCommon
 	end)

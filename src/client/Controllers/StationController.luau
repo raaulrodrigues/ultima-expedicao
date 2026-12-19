@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
+local Resources = require(ReplicatedStorage.Shared.Config.Resources)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local World = require(ReplicatedStorage.Shared.Config.World)
 local Ui = require(ReplicatedStorage.Shared.Util.Ui)
@@ -26,10 +27,14 @@ local balance: TextLabel
 local openedAt: Vector3? = nil
 
 local function costText(cost: Upgrades.Cost): string
-	if cost.rare > 0 then
-		return `{cost.common} comuns + {cost.rare} raros`
+	local parts = {}
+	for _, resource in Resources.List do
+		local amount = ((cost :: any)[resource.id] or 0) :: number
+		if amount > 0 then
+			table.insert(parts, `{amount} {resource.short}`)
+		end
 	end
-	return `{cost.common} comuns`
+	return table.concat(parts, " + ")
 end
 
 local function clearBody()
@@ -68,8 +73,8 @@ local function renderUpgrades(snapshot: any)
 		local price = Ui.Label(frame, if cost then costText(cost) else "Nível máximo", 12, Ui.QUIET)
 		price.Position = UDim2.fromOffset(0, 46)
 		price.Size = UDim2.new(1, -150, 0, 16)
-		local affordable = cost ~= nil and snapshot.crystals.common >= cost.common and snapshot.crystals.rare >= cost.rare
-		local button = Ui.Button(frame, if not cost then "MÁXIMO" elseif affordable then "COMPRAR" else "FALTAM CRISTAIS", if affordable then P.Foundation else P.RockLit)
+		local affordable = cost ~= nil and Upgrades.Affordable(snapshot.crystals, cost)
+		local button = Ui.Button(frame, if not cost then "MÁXIMO" elseif affordable then "COMPRAR" else "FALTAM RECURSOS", if affordable then P.Foundation else P.RockLit)
 		button.Name = "Buy_" .. id
 		button.AnchorPoint = Vector2.new(1, 0.5)
 		button.Position = UDim2.fromScale(1, 0.5)
@@ -114,7 +119,11 @@ local function render()
 	if not StationController.Open or not snapshot then
 		return
 	end
-	balance.Text = `Armazém: {snapshot.crystals.common} comuns  ·  {snapshot.crystals.rare} raros`
+	local parts = {}
+	for _, resource in Resources.List do
+		table.insert(parts, `{((snapshot.crystals :: any)[resource.id] or 0) :: number} {resource.short}`)
+	end
+	balance.Text = "Armazém: " .. table.concat(parts, "  ·  ")
 	clearBody()
 	if StationController.Open == "Upgrades" then
 		title.Text = "MELHORIAS"
