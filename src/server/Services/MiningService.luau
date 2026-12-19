@@ -103,7 +103,7 @@ local function onMine(player: Player, crystal: Model)
 	crystal:Destroy()
 	Net.Server.FireAll("CrystalFx", { position = position, kind = kind, broken = true })
 	Net.Server.Fire("Notify", player, {
-		text = `+{added} {stats.displayName}{if added > 1 then "s" else ""}` .. (if added < amount then " (mochila cheia)" else ""),
+		text = `+{added} {if added > 1 then stats.pluralName else stats.displayName}` .. (if added < amount then " (mochila cheia)" else ""),
 		kind = if kind == "rare" then "rare" else "common",
 	})
 	MiningService.Broken:Fire(player, kind :: string, added)

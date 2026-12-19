@@ -2,8 +2,8 @@
 -- Balanceamento de mineração e mochila.
 local Mining = {
 	Crystals = table.freeze({
-		common = table.freeze({ hits = 3, dropMin = 1, dropMax = 2, displayName = "Cristal comum" }),
-		rare = table.freeze({ hits = 5, dropMin = 1, dropMax = 1, displayName = "Cristal raro" }),
+		common = table.freeze({ hits = 3, dropMin = 1, dropMax = 2, displayName = "Cristal comum", pluralName = "Cristais comuns" }),
+		rare = table.freeze({ hits = 5, dropMin = 1, dropMax = 1, displayName = "Cristal raro", pluralName = "Cristais raros" }),
 	}),
 
 	Pickaxe = table.freeze({
