@@ -31,6 +31,7 @@ function Rastejante.new(position: Vector3): Common.Creature
 	}
 	local cframe = CFrame.new(Vector3.new(position.X, World.ABYSS_ORIGIN.Y + HEIGHT, position.Z))
 	local creature = Common.MakeModel("Rastejante", cframe, parts, CFG.health)
+	Common.AttachArt(creature, HEIGHT, 6)
 	creature.state = "Wander"
 	creature.data.nextThink = 0
 	creature.data.idleUntil = 0
@@ -235,7 +236,13 @@ function Rastejante.Move(creature: Common.Creature, dt: number)
 		then CFG.fleeSpeed
 		elseif creature.state == "Stalk" or creature.state == "Investigate" then CFG.stalkSpeed
 		else CFG.wanderSpeed
+	local moving = #creature.path > 0
 	Common.Step(creature, speed, dt, HEIGHT)
+	if creature.state == "Flee" then
+		Common.PlayAnim(creature, if creature.data.tracks and creature.data.tracks.Flee then "Flee" else "Walk", 1.4)
+	else
+		Common.PlayAnim(creature, if moving then "Walk" else "Idle", if creature.state == "Wander" then 0.6 else 1.2)
+	end
 end
 
 return Rastejante

@@ -11,6 +11,7 @@ local Layout = require(script.Parent.Layout)
 local PartKit = require(script.Parent.PartKit)
 local CaveSkin = require(script.Parent.CaveSkin)
 local CaveProps = require(script.Parent.CaveProps)
+local Assets = require(script.Parent.Assets)
 
 local P = World.Palette
 local CELL = GenerationConfig.CELL_SIZE
@@ -133,7 +134,52 @@ local function wallSpot(rng: any, dims: Dims, inset: number): Vector3
 	return Vector3.new(-depth, 0, along)
 end
 
+local function glintEmitter(parent: BasePart, color: Color3)
+	local glint = Instance.new("ParticleEmitter")
+	glint.Name = "Glint"
+	glint.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
+	glint.LightEmission = 1
+	glint.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(1, 0) })
+	glint.Lifetime = NumberRange.new(0.8, 1.4)
+	glint.Rate = 4
+	glint.Speed = NumberRange.new(0.5, 1.5)
+	glint.SpreadAngle = Vector2.new(180, 180)
+	glint.Shape = Enum.ParticleEmitterShape.Box
+	glint.Parent = parent
+end
+
+-- Cristal com modelo de arte importado (ServerStorage.Assets.Crystals), se houver.
+local function artCrystal(model: Model, base: CFrame, rng: any, kind: "common" | "rare"): boolean
+	local variants = Assets.CrystalVariants(if kind == "rare" then "Rare" else "Common")
+	if #variants == 0 then
+		return false
+	end
+	local cluster = Assets.Prepare(variants[rng.int(1, #variants)]:Clone(), true)
+	cluster.Name = if kind == "rare" then "RareCrystal" else "CommonCrystal"
+	local scale = rng.range(0.85, 1.15)
+	if math.abs(scale - 1) > 0.01 then
+		cluster:ScaleTo(cluster:GetScale() * scale)
+	end
+	Assets.PlaceOnFloor(cluster, base * CFrame.Angles(0, rng.range(0, math.pi * 2), 0))
+	local color = if kind == "rare" then P.CrystalRare else P.CrystalCommon
+	local core = Assets.LargestPart(cluster)
+	if core then
+		PartKit.Light(core, color, if kind == "rare" then 18 else 14, if kind == "rare" then 1.6 else 1.1)
+		cluster.PrimaryPart = core
+		if kind == "rare" then
+			glintEmitter(core, color)
+		end
+	end
+	cluster:SetAttribute("CrystalKind", kind)
+	CollectionService:AddTag(cluster, "Crystal")
+	cluster.Parent = model
+	return true
+end
+
 local function crystalCluster(model: Model, base: CFrame, rng: any, kind: "common" | "rare")
+	if artCrystal(model, base, rng, kind) then
+		return
+	end
 	local cluster = Instance.new("Model")
 	cluster.Name = if kind == "rare" then "RareCrystal" else "CommonCrystal"
 	local color = if kind == "rare" then P.CrystalRare else P.CrystalCommon
@@ -196,17 +242,7 @@ local function crystalCluster(model: Model, base: CFrame, rng: any, kind: "commo
 		cluster.PrimaryPart = core
 		if kind == "rare" then
 			-- Passe visual: cristais raros cintilam para se destacar de longe.
-			local glint = Instance.new("ParticleEmitter")
-			glint.Name = "Glint"
-			glint.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
-			glint.LightEmission = 1
-			glint.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(1, 0) })
-			glint.Lifetime = NumberRange.new(0.8, 1.4)
-			glint.Rate = 4
-			glint.Speed = NumberRange.new(0.5, 1.5)
-			glint.SpreadAngle = Vector2.new(180, 180)
-			glint.Shape = Enum.ParticleEmitterShape.Box
-			glint.Parent = core
+			glintEmitter(core, color)
 		end
 	end
 	cluster:SetAttribute("CrystalKind", kind)

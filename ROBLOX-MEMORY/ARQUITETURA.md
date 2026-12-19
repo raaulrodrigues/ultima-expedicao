@@ -9,3 +9,4 @@
 - ExpeditionService expõe Started(expedition) / Ended e Current().
 - Etapas 6–8: ExtractionService, UpgradeService, RelicService (Modifier(player, key) lido por Health/Inventory/Mining/Combat/Noise); clientes StationController, ExtractionController, RelicController, TeamController; Util/Ui com construtores de interface.
 - Testes fora do Studio: tests/layout.spec.luau e tests/balance.spec.luau (luau CLI).
+- Arte importada: ServerStorage.Assets (no place, fora do Git) com Crystals/Common, Crystals/Rare (variações) e Creatures/Rastejante|Observador (malha + ossos + pasta Animations com Walk/Attack/Flee/Idle publicadas). World/Assets.luau procura e, se faltar, o jogo usa o greybox. Fontes no Git: assets/blender (.blend) e assets/fbx.

@@ -13,3 +13,6 @@
 - O MCP não tem comando de salvar o place: o Raul precisa apertar Ctrl+S fora do Play.
 - O Studio do Raul roda pelo Bloxstrap; o controle de tela (computer use) não alcança essa janela.
 - Luau strict: passar `rng.range(...)` (retorno any) como último argumento de CFrame.new quebra a escolha de overload (vira variádico). Tipar o rng com um type explícito resolve.
+- Blender MCP (pacote mcp-for-blender, PyPI) instalado no PC do Raul: uv 0.14 via winget, addon no Blender 5.3 da Steam, `claude mcp add --scope user blender -- uvx mcp-for-blender`. O addon precisa estar ativo e "Start MCP Server" (localhost:9876); só sessões novas do Claude Code enxergam o MCP.
+- Terrain.Decoration só pode ser alterado pelo Studio/plugin (capability PluginOrOpenCloud); em script derruba o Init. Fica ligado no place.
+- Remote Control: aprovação para instalar programas precisa ser mensagem escrita do Raul na conversa (clique em cartão não chega como autorização para a sessão do PC).

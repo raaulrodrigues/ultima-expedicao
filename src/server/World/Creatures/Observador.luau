@@ -32,6 +32,7 @@ function Observador.new(position: Vector3): Common.Creature
 	}
 	local cframe = CFrame.new(Vector3.new(position.X, World.ABYSS_ORIGIN.Y + HEIGHT, position.Z))
 	local creature = Common.MakeModel("Observador", cframe, parts, CFG.health)
+	Common.AttachArt(creature, HEIGHT, 9.5)
 	creature.state = "Dormant"
 	creature.data.repathAt = 0
 	creature.data.watchedSince = nil
@@ -102,6 +103,7 @@ end
 function Observador.Think(creature: Common.Creature, ctx: Common.Context)
 	local watched = isWatched(creature, ctx)
 	creature.model:SetAttribute("Invulnerable", watched)
+	Common.FreezeAnims(creature, watched)
 	if watched then
 		creature.path = {}
 		creature.state = "Frozen"
@@ -134,6 +136,9 @@ end
 function Observador.Move(creature: Common.Creature, dt: number)
 	if creature.state == "Hunt" then
 		Common.Step(creature, CFG.speed, dt, HEIGHT)
+		Common.PlayAnim(creature, "Walk", 1.3)
+	elseif creature.state == "Dormant" then
+		Common.PlayAnim(creature, "Idle")
 	end
 end
 

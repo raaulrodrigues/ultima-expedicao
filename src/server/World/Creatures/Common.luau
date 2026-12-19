@@ -8,6 +8,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GenerationConfig = require(ReplicatedStorage.Shared.Config.Generation)
 local World = require(ReplicatedStorage.Shared.Config.World)
 
+local Assets = require(script.Parent.Parent.Assets)
+
 local CELL = GenerationConfig.CELL_SIZE
 local ORIGIN = World.ABYSS_ORIGIN
 
@@ -85,6 +87,97 @@ function Common.MakeModel(kind: string, cframe: CFrame, parts: { PartSpec }, hea
 		path = {},
 		lastAttack = 0,
 	}
+end
+
+-- Arte importada (opcional) ----------------------------------------------------
+
+-- Troca as peças greybox pelo modelo de arte (ServerStorage.Assets.Creatures.<kind>),
+-- escalado para `size` (maior dimensão em studs) e apoiado no chão abaixo do root.
+-- Devolve true se trocou. As animações (pasta "Animations" do modelo) tocam pelo
+-- Animator do Humanoid da criatura.
+function Common.AttachArt(creature: Creature, height: number, size: number): boolean
+	local source = Assets.Creature(creature.kind)
+	if not source then
+		return false
+	end
+	for _, child in creature.model:GetChildren() do
+		if child:IsA("BasePart") and child ~= creature.root then
+			child:Destroy()
+		end
+	end
+	local art = source:Clone()
+	art.Name = "Art"
+	for _, d in art:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = true -- os tiros precisam acertar a malha
+			d.CanTouch = false
+		elseif d:IsA("Script") or d:IsA("LocalScript") then
+			d:Destroy()
+		end
+	end
+	local _, bbox = art:GetBoundingBox()
+	local biggest = math.max(bbox.X, bbox.Y, bbox.Z)
+	if biggest > 0.01 then
+		art:ScaleTo(art:GetScale() * (size / biggest))
+	end
+	local floor = creature.root.CFrame * CFrame.new(0, -height, 0)
+	Assets.PlaceOnFloor(art, floor)
+	art.Parent = creature.model
+
+	local animator = Instance.new("Animator")
+	animator.Parent = creature.humanoid
+	local tracks: { [string]: AnimationTrack } = {}
+	local animations = art:FindFirstChild("Animations")
+	if animations then
+		for _, anim in animations:GetChildren() do
+			if anim:IsA("Animation") and anim.AnimationId ~= "" then
+				local ok, track = pcall(function()
+					return animator:LoadAnimation(anim)
+				end)
+				if ok and track then
+					tracks[anim.Name] = track
+				end
+			end
+		end
+	end
+	creature.data.tracks = tracks
+	return true
+end
+
+-- Toca a animação `name` (Walk, Attack, Flee, Idle) se existir; para as outras em loop.
+function Common.PlayAnim(creature: Creature, name: string, speed: number?)
+	local tracks = creature.data.tracks
+	if not tracks then
+		return
+	end
+	local track = tracks[name]
+	if not track or creature.data.currentAnim == name then
+		return
+	end
+	local current = creature.data.currentAnim and tracks[creature.data.currentAnim]
+	if current and current.Looped then
+		current:Stop(0.2)
+	end
+	track:Play(0.2, 1, speed or 1)
+	if track.Looped then
+		creature.data.currentAnim = name
+	end
+end
+
+-- Congela (ou solta) a pose atual: o Observador parado quando é observado.
+function Common.FreezeAnims(creature: Creature, frozen: boolean)
+	local tracks = creature.data.tracks
+	if not tracks or creature.data.animFrozen == frozen then
+		return
+	end
+	creature.data.animFrozen = frozen
+	for _, track in tracks do
+		if track.IsPlaying then
+			track:AdjustSpeed(if frozen then 0 else 1)
+		end
+	end
 end
 
 -- Grade e salas ----------------------------------------------------------------
@@ -234,6 +327,7 @@ function Common.Attack(creature: Creature, target: PlayerInfo, damage: number, i
 		return false
 	end
 	creature.lastAttack = now
+	Common.PlayAnim(creature, "Attack")
 	target.humanoid:TakeDamage(damage)
 	return true
 end
