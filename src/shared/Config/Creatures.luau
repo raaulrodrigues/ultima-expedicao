@@ -33,11 +33,12 @@ local Creatures = {
 	MAX_ALIVE = 8,
 
 	Noise = table.freeze({
-		mineHit = 5,
-		gunShot = 7,
-		decayPerSecond = 2.5,
+		mineHit = 4,
+		gunShot = 4,
+		decayPerSecond = 4,
 		timePerSecond = 0.15, -- o Abismo fica inquieto com o tempo
-		hearingPerLoudness = 9, -- raio de audição = barulho × isto
+		hearingPerLoudness = 12, -- raio de audição = barulho × isto
+		groupDamping = 0.25, -- cada jogador extra no Abismo reduz o barulho individual em 25% (até 4)
 		agitatedThreshold = 60, -- surge um Rastejante extra perto da fonte
 		collapseThreshold = 100, -- desabamento na sala da fonte
 		collapseWarning = 2.5, -- segundos de aviso antes das pedras caírem

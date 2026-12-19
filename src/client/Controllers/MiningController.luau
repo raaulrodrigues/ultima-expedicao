@@ -18,6 +18,16 @@ local player = Players.LocalPlayer
 local highlight: Highlight
 local target: Model? = nil
 local lastSwing = 0
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local dataController: any = nil
+
+-- Intervalo entre golpes, menor com a melhoria da picareta (o servidor confere).
+local function pickaxeCooldown(): number
+	local snapshot = dataController and dataController.Snapshot
+	local level = if snapshot then snapshot.upgrades.pickaxe else 0
+	return Mining.Pickaxe.cooldown - level * Upgrades.PICKAXE_COOLDOWN_PER_LEVEL
+end
+
 local RANGE = Mining.Pickaxe.range - 0.5 -- um pouco menor que o servidor, para não pedir golpes recusados
 
 local function crystalFrom(instance: Instance?): Model?
@@ -89,7 +99,7 @@ end
 
 local function swing(tool: Tool)
 	local now = os.clock()
-	if now - lastSwing < Mining.Pickaxe.cooldown then
+	if now - lastSwing < pickaxeCooldown() then
 		return
 	end
 	lastSwing = now
@@ -137,6 +147,10 @@ local function hookTool(tool: Instance)
 			swing(tool)
 		end)
 	end
+end
+
+function MiningController:Init(controllers: any)
+	dataController = controllers.DataController
 end
 
 function MiningController:Start()

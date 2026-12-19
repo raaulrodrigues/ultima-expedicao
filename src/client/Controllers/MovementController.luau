@@ -25,6 +25,12 @@ local exhausted = false
 local lastSprintTime = 0
 local fovTween: Tween? = nil
 
+-- Stamina máxima (a relíquia Pulmões de Basalto aumenta via atributo do jogador).
+local function maxStamina(): number
+	local mult = player:GetAttribute("StaminaMult")
+	return Movement.STAMINA_MAX * (if typeof(mult) == "number" then math.clamp(mult, 1, 3) else 1)
+end
+
 local function setFov(target: number)
 	local camera = workspace.CurrentCamera
 	if not camera then
@@ -67,7 +73,7 @@ local function step(dt: number)
 			exhausted = true
 		end
 	elseif os.clock() - lastSprintTime >= Movement.STAMINA_REGEN_DELAY then
-		stamina = math.min(Movement.STAMINA_MAX, stamina + Movement.STAMINA_REGEN_PER_SECOND * dt)
+		stamina = math.min(maxStamina(), stamina + Movement.STAMINA_REGEN_PER_SECOND * dt)
 	end
 
 	humanoid.WalkSpeed = if sprinting then Movement.SPRINT_SPEED else Movement.WALK_SPEED
@@ -77,7 +83,7 @@ local function step(dt: number)
 	if stamina ~= MovementController.Stamina or sprinting ~= MovementController.Sprinting then
 		MovementController.Stamina = stamina
 		MovementController.Sprinting = sprinting
-		MovementController.Changed:Fire(stamina, Movement.STAMINA_MAX, sprinting)
+		MovementController.Changed:Fire(stamina, maxStamina(), sprinting)
 	end
 end
 
@@ -87,7 +93,7 @@ function MovementController:Start()
 	ContextActionService:SetPosition("Sprint", UDim2.new(1, -150, 1, -150))
 
 	player.CharacterAdded:Connect(function()
-		MovementController.Stamina = Movement.STAMINA_MAX
+		MovementController.Stamina = maxStamina()
 		exhausted = false
 		wantsSprint = false
 	end)

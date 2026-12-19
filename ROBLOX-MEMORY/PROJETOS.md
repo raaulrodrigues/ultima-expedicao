@@ -8,4 +8,4 @@
 - Etapa 3 (mineração e mochila) CONCLUÍDA e testada: picareta validada no servidor, mochila 10/10 recusa, recusas por distância/sem picareta/rápido demais.
 - Etapa 4 (combate e vida) CONCLUÍDA e testada: pregos 18/tiro, recarga 1,6 s, picareta 15, segurança ok (arma errada, spam, 30 studs), sem regen, morte perde a carga.
 - Etapa 5 (criaturas + ruído) CONCLUÍDA e testada: Rastejante persegue e foge da lanterna, Observador congela/invulnerável e recua, ruído 60 = extra, 100 = desabamento (bug de dano múltiplo corrigido em 7392848).
-- Próxima: Etapa 6 (extração, loja e melhorias).
+- Etapas 6, 7 e 8 código escrito em 2026-12-19 (extração, loja/armazém, relíquias, passe visual, marcadores de equipe, balanceamento), aguardando teste no Studio.

@@ -51,6 +51,18 @@ local Definitions: { [string]: Definition } = {
 	NoiseLevel = { kind = "Event", direction = "ToClient" },
 	AbyssEvent = { kind = "Event", direction = "ToClient" },
 
+	-- Extração ------------------------------------------------------------------
+	ExtractionState = { kind = "Event", direction = "ToClient" },
+
+	-- Base: melhorias e armazém ------------------------------------------------
+	OpenStation = { kind = "Event", direction = "ToClient" },
+	PurchaseUpgrade = { kind = "Event", direction = "ToServer", rate = 2, burst = 4, args = { Guard.OneOf({ "backpack", "pickaxe", "health" }) } },
+
+	-- Relíquias -----------------------------------------------------------------
+	RelicOffer = { kind = "Event", direction = "ToClient" },
+	ChooseRelic = { kind = "Event", direction = "ToServer", rate = 2, burst = 3, args = { Guard.Integer(1, 3) } },
+	RelicState = { kind = "Event", direction = "ToClient" },
+
 	-- Avisos na tela ---------------------------------------------------------
 	Notify = { kind = "Event", direction = "ToClient" },
 

@@ -8,3 +8,7 @@
 - 2026-12-19: criaturas cinemáticas (partes ancoradas + PivotTo), navegação pelo grafo de salas (centro → porta → centro), decisão a 10 Hz e movimento por frame.
 - 2026-12-19: Observador invulnerável enquanto observado; depois de 4 s observado recua para a sala mais distante. Rastejante foge de grupos (2+) e da lanterna.
 - 2026-12-19: medidor de Ruído global da expedição: 60 = Rastejante extra (cooldown 20 s), 100 = desabamento na sala da fonte; o tempo eleva o piso até 55.
+- 2026-12-19: extração = chamar elevador de carga no console da sala de extração; contagem de 20 s com ruído 6/s; quem estiver na plataforma ao fim salva a carga. O console da sala inicial virou "Abandonar expedição" (perde carga e relíquias).
+- 2026-12-19: melhorias permanentes (mochila 5 níveis, picareta 3, traje 4) compradas na estação MELHORIAS com validação no servidor; ARMAZÉM mostra saldo, estatísticas e relíquias.
+- 2026-12-19: relíquias: 1 altar por expedição na sala de profundidade ≈ metade do mapa; cada jogador escolhe 1 entre 3 por expedição; efeito até extração/morte/abandono. 6 relíquias no MVP.
+- 2026-12-19: balanceamento (tests/balance.spec.luau): ruído tiro 4, mineração 4, decaimento 4/s, audição 12×; 1ª melhoria em ~1,2 extração, todas em ~25; grupo amortece ruído 25% por jogador extra.

@@ -15,11 +15,31 @@ local HealthService = { Name = "HealthService" }
 
 local DataService: any
 local InventoryService: any
+local allServices: any
 
 local function maxHealthFor(player: Player): number
 	local data = DataService:Get(player)
 	local level = if data then data.upgrades.health else 0
-	return Combat.PLAYER_BASE_HEALTH + level * Combat.HEALTH_PER_UPGRADE
+	local relicBonus = if allServices.RelicService then allServices.RelicService:Modifier(player, "maxHealth") else 0
+	return Combat.PLAYER_BASE_HEALTH + level * Combat.HEALTH_PER_UPGRADE + relicBonus
+end
+
+-- Recalcula a vida máxima (melhoria comprada ou relíquia ganha/perdida),
+-- mantendo a vida atual proporcional (ganhar vida máxima também cura a diferença).
+function HealthService:RefreshMaxHealth(player: Player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	local newMax = maxHealthFor(player)
+	local oldMax = humanoid.MaxHealth
+	humanoid.MaxHealth = newMax
+	if newMax > oldMax then
+		humanoid.Health = math.min(humanoid.Health + (newMax - oldMax), newMax)
+	else
+		humanoid.Health = math.min(humanoid.Health, newMax)
+	end
 end
 
 local function onCharacter(player: Player, character: Model)
@@ -61,6 +81,7 @@ local function onCharacter(player: Player, character: Model)
 end
 
 function HealthService:Init(services)
+	allServices = services
 	DataService = services.DataService
 	InventoryService = services.InventoryService
 	Players.RespawnTime = Combat.RESPAWN_TIME

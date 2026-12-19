@@ -15,6 +15,10 @@ export type BaseRefs = {
 	ElevatorPrompt: ProximityPrompt,
 	ElevatorCenter: Vector3,
 	SpawnCFrame: CFrame,
+	UpgradePrompt: ProximityPrompt,
+	StoragePrompt: ProximityPrompt,
+	UpgradeStation: BasePart,
+	StorageStation: BasePart,
 }
 
 function BaseBuilder.Build(): BaseRefs
@@ -39,16 +43,22 @@ function BaseBuilder.Build(): BaseRefs
 	PartKit.Sign(hqSign, Enum.NormalId.Front, "FUNDAÇÃO HORIZONTE")
 	hqSign.CFrame = hqSign.CFrame * CFrame.Angles(0, math.pi, 0)
 
-	-- Estações (placeholders até as etapas de loja e progressão)
-	local function station(name: string, title: string, x: number)
-		PartKit.Part({ Name = name, Size = Vector3.new(16, 10, 10), CFrame = at(x, 5, -30), Color = P.Metal, Material = Enum.Material.Metal, Parent = model })
+	-- Estações de melhorias e armazém
+	local function station(name: string, title: string, x: number, action: string): (BasePart, ProximityPrompt)
+		local body = PartKit.Part({ Name = name, Size = Vector3.new(16, 10, 10), CFrame = at(x, 5, -30), Color = P.Metal, Material = Enum.Material.Metal, Parent = model })
 		local sign = PartKit.Part({ Name = name .. "Sign", Size = Vector3.new(14, 3, 0.5), CFrame = at(x, 12, -24.8) * CFrame.Angles(0, math.pi, 0), Color = P.RockDark, Parent = model })
 		PartKit.Sign(sign, Enum.NormalId.Front, title)
 		local lamp = PartKit.Part({ Name = name .. "Lamp", Size = Vector3.new(16.2, 0.6, 10.2), CFrame = at(x, 10.3, -30), Color = P.Foundation, Material = Enum.Material.Neon, Parent = model })
 		PartKit.Light(lamp, P.Foundation, 22, 1.4)
+		local counter = PartKit.Part({ Name = name .. "Counter", Size = Vector3.new(10, 3.5, 2), CFrame = at(x, 1.75, -23.5), Color = P.RockDark, Material = Enum.Material.Metal, Parent = model })
+		PartKit.Part({ Name = name .. "Screen", Size = Vector3.new(8, 0.2, 1.4), CFrame = at(x, 3.6, -23.5), Color = P.Foundation, Material = Enum.Material.Neon, Parent = model })
+		local stationPrompt = PartKit.Prompt(counter, action, title, 0)
+		stationPrompt.Name = name .. "Prompt"
+		stationPrompt.MaxActivationDistance = 12
+		return body, stationPrompt
 	end
-	station("UpgradeStation", "MELHORIAS", -48)
-	station("StorageStation", "ARMAZÉM", 48)
+	local upgradeStation, upgradePrompt = station("UpgradeStation", "MELHORIAS", -48, "Ver melhorias")
+	local storageStation, storagePrompt = station("StorageStation", "ARMAZÉM", 48, "Ver armazém")
 
 	-- Elevador para o Abismo
 	local center = o + Vector3.new(0, 0, 48)
@@ -87,6 +97,10 @@ function BaseBuilder.Build(): BaseRefs
 		ElevatorPrompt = prompt,
 		ElevatorCenter = center,
 		SpawnCFrame = spawn.CFrame + Vector3.new(0, 3, 0),
+		UpgradePrompt = upgradePrompt,
+		StoragePrompt = storagePrompt,
+		UpgradeStation = upgradeStation,
+		StorageStation = storageStation,
 	}
 end
 

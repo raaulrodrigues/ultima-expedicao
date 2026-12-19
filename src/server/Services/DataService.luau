@@ -56,6 +56,7 @@ local function snapshot(data: Types.ProfileData): Types.ProfileSnapshot
 		crystals = table.clone(data.crystals),
 		upgrades = table.clone(data.upgrades),
 		stats = table.clone(data.stats),
+		relicsDiscovered = table.clone(data.relicsDiscovered),
 	}
 end
 

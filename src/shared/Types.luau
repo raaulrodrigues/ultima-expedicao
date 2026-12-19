@@ -32,6 +32,7 @@ export type ProfileSnapshot = {
 	crystals: Crystals,
 	upgrades: Upgrades,
 	stats: Stats,
+	relicsDiscovered: { [string]: boolean },
 }
 
 -- Carga que o jogador leva durante a expedição (não é salva até a extração).

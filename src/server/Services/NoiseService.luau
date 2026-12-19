@@ -151,12 +151,18 @@ function NoiseService:Start()
 		active = false
 		reset()
 	end)
-	services.MiningService.Hit:Connect(function(_player: Player, crystal: Model)
-		NoiseService:Emit(crystal:GetPivot().Position, CFG.mineHit)
+	-- Barulho de um jogador: relíquia e amortecimento por grupo (4 jogadores não podem
+	-- encher o medidor 4× mais rápido, senão o desabamento vira rotina).
+	local function playerLoudness(player: Player, base: number): number
+		local count = math.clamp(#Common.AlivePlayersInAbyss(), 1, 4)
+		return base * services.RelicService:Modifier(player, "noiseMult") / (1 + CFG.groupDamping * (count - 1))
+	end
+	services.MiningService.Hit:Connect(function(player: Player, crystal: Model)
+		NoiseService:Emit(crystal:GetPivot().Position, playerLoudness(player, CFG.mineHit))
 	end)
-	services.CombatService.Shot:Connect(function(_player: Player, origin: Vector3)
+	services.CombatService.Shot:Connect(function(player: Player, origin: Vector3)
 		if origin.Y < World.ABYSS_THRESHOLD_Y then
-			NoiseService:Emit(origin, CFG.gunShot)
+			NoiseService:Emit(origin, playerLoudness(player, CFG.gunShot))
 		end
 	end)
 

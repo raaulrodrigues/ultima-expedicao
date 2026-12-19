@@ -20,6 +20,8 @@ local ExpeditionService = {
 	-- Disparado depois do mapa gerado (recebe o resultado de GenerationService:Generate).
 	Started = Signal.new() :: Signal.Signal<any>,
 	Ended = Signal.new() :: Signal.Signal<()>,
+	-- Disparado para cada jogador que desce pelo elevador.
+	PlayerDescended = Signal.new() :: Signal.Signal<Player>,
 }
 
 local services: any
@@ -84,10 +86,18 @@ local function startExpedition()
 
 	local console = current.startRoom:FindFirstChild("ReturnConsole")
 	if console then
-		local prompt = PartKit.Prompt(console, "Voltar à base", "Elevador", 1)
+		-- Sair sem extrair: volta à base, mas a carga e as relíquias ficam no Abismo.
+		local prompt = PartKit.Prompt(console, "Abandonar expedição", "Elevador (perde a carga)", 2)
 		prompt.Triggered:Connect(function(player)
 			if cooldownOk(player) and isInAbyss(player) then
+				local lost = services.InventoryService:Clear(player)
+				services.RelicService:Clear(player)
 				returnToBase(player)
+				local carried = lost.common + lost.rare
+				Net.Server.Fire("Notify", player, {
+					text = if carried > 0 then `Expedição abandonada. {carried} cristal(is) ficaram no Abismo.` else "Expedição abandonada.",
+					kind = "warning",
+				})
 			end
 		end)
 	end
@@ -130,8 +140,14 @@ local function onElevator(player: Player)
 	end
 	for index, member in group do
 		teleport(member, current.spawnCFrame, index)
+		ExpeditionService.PlayerDescended:Fire(member)
 	end
 	print(`[Expedition] {#group} jogador(es) desceram. Seed {ExpeditionService.Seed}`)
+end
+
+-- Leva o jogador de volta à base (usado pela extração).
+function ExpeditionService:ReturnToBase(player: Player)
+	returnToBase(player)
 end
 
 -- Expedição em andamento (ou nil).

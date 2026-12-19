@@ -10,6 +10,9 @@ local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 local World = require(ReplicatedStorage.Shared.Config.World)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+
+local services: any
 
 local CombatService = {
 	Name = "CombatService",
@@ -115,7 +118,7 @@ local function onFire(player: Player, direction: Vector3)
 	local hitPosition = if result then result.Position else origin + direction.Unit * GUN.range
 	local creature = result and creatureFrom(result.Instance)
 	if creature then
-		damageCreature(creature, GUN.damage, player)
+		damageCreature(creature, GUN.damage * services.RelicService:Modifier(player, "nailDamageMult"), player)
 	end
 
 	CombatService.Shot:Fire(player, origin)
@@ -162,7 +165,9 @@ local function onMelee(player: Player, target: Model)
 		return
 	end
 	lastMelee[player] = now
-	damageCreature(target, Combat.Melee.damage, player)
+	local data = services.DataService:Get(player)
+	local level = if data then data.upgrades.pickaxe else 0
+	damageCreature(target, Combat.Melee.damage + level * Upgrades.PICKAXE_MELEE_PER_LEVEL, player)
 	Net.Server.FireAll("ShotFx", { shooter = 0, origin = root.Position, hit = cframe.Position, hitCreature = true, melee = true })
 end
 
@@ -210,7 +215,8 @@ local function spawnDummy()
 	end)
 end
 
-function CombatService:Init()
+function CombatService:Init(allServices)
+	services = allServices
 	Net.Server.On("FireNailGun", onFire)
 	Net.Server.On("ReloadNailGun", onReload)
 	Net.Server.On("MeleeHit", onMelee)

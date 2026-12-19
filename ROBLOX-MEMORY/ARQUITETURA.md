@@ -7,3 +7,5 @@
 - Só a carga extraída é salva; morte perde a mochila.
 - Criaturas: ServerStorage/World/Creatures (Common, Rastejante, Observador) + CreatureService; ruído em NoiseService; cliente AbyssController (medidor, avisos, ReportLook).
 - ExpeditionService expõe Started(expedition) / Ended e Current().
+- Etapas 6–8: ExtractionService, UpgradeService, RelicService (Modifier(player, key) lido por Health/Inventory/Mining/Combat/Noise); clientes StationController, ExtractionController, RelicController, TeamController; Util/Ui com construtores de interface.
+- Testes fora do Studio: tests/layout.spec.luau e tests/balance.spec.luau (luau CLI).

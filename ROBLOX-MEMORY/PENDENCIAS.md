@@ -4,5 +4,7 @@
 - [ ] Remover o DebugService/DebugController antes de publicar para jogadores (já são bloqueados fora do Studio).
 - [ ] Checagem de velocidade/teleporte no servidor (anti speed hack) antes de publicar.
 - [ ] ReportLook é só dica do cliente; um exploit pode congelar o Observador de costas. Aceito no MVP.
-- Próximas etapas: 6 (extração, loja/melhorias), 7 (relíquia entre 3, passe visual), 8 (teste multiplayer e balanceamento).
+- [ ] Teste real com 2+ jogadores (Studio: Test > Clients and Servers) — o MCP só roda Play solo.
+- [ ] Sons (passos, mineração, criaturas, desabamento): não adicionados por falta de assets verificados.
+- [ ] Pós-MVP: Blender/arte final, novos biomas, classes.
 - Blender: não instalado; adiado para depois do MVP.

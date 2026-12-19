@@ -158,10 +158,47 @@ local function crystalCluster(model: Model, base: CFrame, rng: any, kind: "commo
 	if core then
 		PartKit.Light(core, color, if kind == "rare" then 18 else 14, if kind == "rare" then 1.6 else 1.1)
 		cluster.PrimaryPart = core
+		if kind == "rare" then
+			-- Passe visual: cristais raros cintilam para se destacar de longe.
+			local glint = Instance.new("ParticleEmitter")
+			glint.Name = "Glint"
+			glint.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
+			glint.LightEmission = 1
+			glint.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(1, 0) })
+			glint.Lifetime = NumberRange.new(0.8, 1.4)
+			glint.Rate = 4
+			glint.Speed = NumberRange.new(0.5, 1.5)
+			glint.SpreadAngle = Vector2.new(180, 180)
+			glint.Shape = Enum.ParticleEmitterShape.Box
+			glint.Parent = core
+		end
 	end
 	cluster:SetAttribute("CrystalKind", kind)
 	CollectionService:AddTag(cluster, "Crystal")
 	cluster.Parent = model
+end
+
+-- Passe visual: poeira mineral flutuando no ar (barata: uma fonte por sala).
+local function ambientDust(model: Model, center: CFrame, room: Layout.Room, dims: Dims)
+	local volume = PartKit.Part({ Name = "DustVolume", Size = Vector3.new(dims.hx * 2 - 4, 1, dims.hz * 2 - 4), CFrame = center * CFrame.new(0, dims.height * 0.6, 0), Transparency = 1, CanCollide = false, CastShadow = false, Parent = model })
+	volume.CanQuery = false
+	volume.CanTouch = false
+	local dust = Instance.new("ParticleEmitter")
+	dust.Name = "Dust"
+	local tint = if room.kind == "DeepVein" then P.CrystalRare else P.CrystalCommon
+	dust.Color = ColorSequence.new(tint)
+	dust.LightEmission = 0.8
+	dust.LightInfluence = 0
+	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	dust.Size = NumberSequence.new(0.18)
+	dust.Lifetime = NumberRange.new(6, 10)
+	dust.Rate = if room.kind == "Corridor" then 2 else 5
+	dust.Speed = NumberRange.new(0.3, 0.8)
+	dust.SpreadAngle = Vector2.new(180, 180)
+	dust.Acceleration = Vector3.new(0, -0.15, 0)
+	dust.Shape = Enum.ParticleEmitterShape.Box
+	dust.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	dust.Parent = volume
 end
 
 local function fungus(model: Model, base: CFrame, rng: any)
@@ -274,6 +311,7 @@ function RoomBuilder.Build(parent: Instance, room: Layout.Room, origin: Vector3)
 
 	buildShell(model, center, room, dims)
 	decorate(model, center, room, dims, rng)
+	ambientDust(model, center, room, dims)
 	model.PrimaryPart = model:FindFirstChild("Floor") :: BasePart
 	model.Parent = parent
 	return model

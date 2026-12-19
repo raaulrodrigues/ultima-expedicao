@@ -17,6 +17,9 @@ local MiningService = {
 }
 
 local InventoryService: any
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+
+local allServices: any
 local lastHit: { [Player]: number } = {}
 local dropRandom = Random.new()
 
@@ -47,7 +50,9 @@ local function onMine(player: Player, crystal: Model)
 	end
 
 	local now = os.clock()
-	local cooldown = Mining.Pickaxe.cooldown - Mining.Pickaxe.serverTolerance
+	local data = allServices.DataService:Get(player)
+	local pickaxeLevel = if data then data.upgrades.pickaxe else 0
+	local cooldown = Mining.Pickaxe.cooldown - pickaxeLevel * Upgrades.PICKAXE_COOLDOWN_PER_LEVEL - Mining.Pickaxe.serverTolerance
 	if lastHit[player] and now - lastHit[player] < cooldown then
 		return reject(player, "golpes rápidos demais")
 	end
@@ -88,7 +93,8 @@ local function onMine(player: Player, crystal: Model)
 	if typeof(remaining) ~= "number" then
 		remaining = stats.hits
 	end
-	remaining = (remaining :: number) - 1
+	local power = 1 + allServices.RelicService:Modifier(player, "pickaxePower")
+	remaining = math.max((remaining :: number) - power, 0)
 	crystal:SetAttribute("HitsLeft", remaining)
 	MiningService.Hit:Fire(player, crystal, kind :: string)
 
@@ -110,6 +116,7 @@ local function onMine(player: Player, crystal: Model)
 end
 
 function MiningService:Init(services)
+	allServices = services
 	InventoryService = services.InventoryService
 	Net.Server.On("MineCrystal", onMine)
 end

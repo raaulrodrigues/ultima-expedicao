@@ -16,11 +16,13 @@ local InventoryService = {
 
 local inventories: { [Player]: Types.Inventory } = {}
 local DataService: any
+local allServices: any
 
 local function capacityFor(player: Player): number
 	local data = DataService and DataService:Get(player)
 	local level = if data then data.upgrades.backpack else 0
-	return Mining.BACKPACK_BASE_SLOTS + level * Mining.BACKPACK_SLOTS_PER_UPGRADE
+	local relicBonus = if allServices and allServices.RelicService then allServices.RelicService:Modifier(player, "backpack") else 0
+	return Mining.BACKPACK_BASE_SLOTS + level * Mining.BACKPACK_SLOTS_PER_UPGRADE + relicBonus
 end
 
 local function get(player: Player): Types.Inventory
@@ -83,6 +85,7 @@ function InventoryService:RefreshCapacity(player: Player)
 end
 
 function InventoryService:Init(services)
+	allServices = services
 	DataService = services.DataService
 	Net.Server.On("RequestInventory", function(player)
 		return table.clone(get(player))
