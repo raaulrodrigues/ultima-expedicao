@@ -10,6 +10,8 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 local World = require(ReplicatedStorage.Shared.Config.World)
 local PartKit = require(game:GetService("ServerStorage"):WaitForChild("World"):WaitForChild("PartKit"))
+local ElevatorCabin = require(game:GetService("ServerStorage"):WaitForChild("World"):WaitForChild("ElevatorCabin"))
+local Elevator = require(ReplicatedStorage.Shared.Config.Elevator)
 
 type State = "Idle" | "Active"
 
@@ -30,6 +32,9 @@ local lastPromptUse: { [Player]: number } = {}
 local emptySince: number? = nil
 local EMPTY_GRACE = 10 -- segundos sem ninguém no Abismo antes de desmontar o mapa
 local PROMPT_COOLDOWN = 2
+local cabin: ElevatorCabin.Cabin? = nil
+local riding: { [Player]: number } = {} -- id da viagem em curso
+local rideCounter = 0
 
 local function alive(player: Player): (boolean, BasePart?)
 	local character = player.Character
@@ -73,8 +78,54 @@ local function cooldownOk(player: Player): boolean
 	return true
 end
 
+local function setAnchored(player: Player, anchored: boolean)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		root.Anchored = anchored
+	end
+end
+
+-- Viagem de elevador: o jogador fica ancorado na cabine enquanto o cliente anima o
+-- poço; no fim vai para `target`. Se morrer ou sair no meio, a viagem é cancelada.
+local function ride(player: Player, direction: "down" | "up", target: () -> CFrame?, index: number, onArrive: (() -> ())?)
+	local cab = cabin
+	local ok = alive(player)
+	if not ok or not cab then
+		local destination = target()
+		if destination then
+			teleport(player, destination, index)
+		end
+		return
+	end
+	rideCounter += 1
+	local id = rideCounter
+	riding[player] = id
+	local slot = cab.slots[((index - 1) % #cab.slots) + 1]
+	setAnchored(player, true)
+	;(player.Character :: Model):PivotTo(slot)
+	local duration = if direction == "down" then Elevator.RIDE_DOWN else Elevator.RIDE_UP
+	Net.Server.Fire("ElevatorRide", player, { direction = direction, duration = duration, cabin = cab.center })
+	task.delay(duration, function()
+		if riding[player] ~= id then
+			return
+		end
+		riding[player] = nil
+		local destination = target()
+		if destination and alive(player) then
+			teleport(player, destination, index)
+		end
+		setAnchored(player, false)
+		if onArrive then
+			onArrive()
+		end
+	end)
+end
+
 local function returnToBase(player: Player)
-	teleport(player, services.BaseService:GetSpawnCFrame(), player.UserId % 6)
+	ride(player, "up", function()
+		return services.BaseService:GetSpawnCFrame()
+	end, player.UserId % 6 + 1)
 end
 
 local function startExpedition()
@@ -139,8 +190,10 @@ local function onElevator(player: Player)
 		end
 	end
 	for index, member in group do
-		teleport(member, current.spawnCFrame, index)
 		ExpeditionService.PlayerDescended:Fire(member)
+		ride(member, "down", function()
+			return if current then current.spawnCFrame else nil
+		end, index)
 	end
 	print(`[Expedition] {#group} jogador(es) desceram. Seed {ExpeditionService.Seed}`)
 end
@@ -155,8 +208,14 @@ function ExpeditionService:Current(): any
 	return current
 end
 
+-- Alguém está descendo ou subindo agora?
+function ExpeditionService:AnyoneRiding(): boolean
+	return next(riding) ~= nil
+end
+
 function ExpeditionService:Init(allServices)
 	services = allServices
+	cabin = ElevatorCabin.Build()
 	Net.Server.On("RequestExpeditionState", function()
 		return { state = ExpeditionService.State, seed = ExpeditionService.Seed }
 	end)
@@ -166,6 +225,7 @@ function ExpeditionService:Start()
 	services.BaseService.Refs.ElevatorPrompt.Triggered:Connect(onElevator)
 	Players.PlayerRemoving:Connect(function(player)
 		lastPromptUse[player] = nil
+		riding[player] = nil
 	end)
 
 	-- Desmonta o mapa quando ninguém mais está no Abismo.
@@ -173,7 +233,7 @@ function ExpeditionService:Start()
 		while true do
 			task.wait(2)
 			if ExpeditionService.State == "Active" then
-				local anyone = false
+				local anyone = next(riding) ~= nil
 				for _, player in Players:GetPlayers() do
 					if isInAbyss(player) then
 						anyone = true

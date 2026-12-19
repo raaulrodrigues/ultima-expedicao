@@ -88,6 +88,11 @@ local function effect(className: string, name: string): any
 	return created :: any
 end
 
+-- Usado pela viagem de elevador para escurecer durante a descida.
+function LightingController:Apply(name: string)
+	apply(name, false)
+end
+
 function LightingController:Init(controllers)
 	atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	atmosphere.Parent = Lighting

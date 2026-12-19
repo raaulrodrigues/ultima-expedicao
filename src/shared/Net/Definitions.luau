@@ -31,6 +31,7 @@ local Definitions: { [string]: Definition } = {
 	-- Expedição --------------------------------------------------------------
 	ExpeditionState = { kind = "Event", direction = "ToClient" },
 	RequestExpeditionState = { kind = "Function", direction = "ToServer", rate = 1, burst = 3, args = {} },
+	ElevatorRide = { kind = "Event", direction = "ToClient" },
 
 	-- Mineração e mochila ---------------------------------------------------
 	MineCrystal = { kind = "Event", direction = "ToServer", rate = 4, burst = 6, args = { Guard.InstanceIn(workspace, "Model") } },
